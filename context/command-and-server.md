@@ -39,7 +39,7 @@ Small on purpose: one model, loaded once, for programs on the same machine.
 | `POST /v1/transcribe` | body: one WAV (`audio/wav`), or raw samples (`application/octet-stream`, with `?format=f32le` or `s16le`). Answer: the JSON above without `file` |
 | `GET /v1/health` | `{"ready":true,"model":"small","kernel":"asm","waiting":0}` |
 
-- **One thread owns the engine.** Requests go in a queue; that thread takes *all* that are waiting (up to an hour of sound) and hands them over together. That is where the speed is: many at once are up to three times as quick as one by one.
+- **One thread owns the engine.** Requests go in a queue; that thread takes *all* that are waiting (up to an hour of sound) and hands them over together. Full batches are where the speed is.
 - Listens on `127.0.0.1` unless told otherwise. No passwords, no TLS: whoever opens it to a network puts something in front of it. The README has to say that.
 - Limits, each with a setting: 100 MB per request (413), 64 waiting (503 with `Retry-After`), 30 s to send the body.
 - **Never logs text or sound**, only sizes and times.

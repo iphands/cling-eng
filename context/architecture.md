@@ -97,7 +97,7 @@ For the largest batch of 1,920 frames:
 | packed weights | 4.3 GB | 0.9 GB |
 | `h`, in-between results | 59 MB | 35 MB |
 | `x`, `z` | 10 MB each | 6 and 8 MB |
-| attention's keys and values | 21 MB or so | 13 MB or so |
+| attention's keys and values | 36 MB | 22 MB |
 | stores for the decoder, 12 | 64 MB each | 32 MB each |
 | the decoder's slots | 1.6 GB reserved, little of it used | 0.8 GB, the same |
 | slabs | 8 MB each | the same |
