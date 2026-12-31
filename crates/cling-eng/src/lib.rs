@@ -7,6 +7,7 @@ mod batch;
 mod config;
 mod decoder;
 mod encoder;
+mod engine;
 mod error;
 mod frontend;
 mod kernel;

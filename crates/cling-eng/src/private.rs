@@ -111,6 +111,13 @@ pub fn cases(model: &str) -> Result<Vec<Case>, String> {
     Ok(cases)
 }
 
+/// What came of all cases of a model in one go: a list like that of `Case::result`.
+pub fn together(model: &str) -> Result<Value, String> {
+    let file = setting("golden", model)?.join("together/results.json");
+    let text = std::fs::read(file).map_err(|_| format!("no golden data for all of {model} together"))?;
+    serde_json::from_slice(&text).map_err(|_| "the golden data can't be read".to_string())
+}
+
 #[test]
 fn settings_are_read() {
     let example = read(&top().join("private.example.toml")).unwrap();
