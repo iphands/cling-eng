@@ -1,0 +1,18 @@
+# Copy to private.toml (which git ignores) and fill in what you have. Tests for whatever is missing are skipped, and say so.
+# See context/testing.md.
+
+[models]                    # folders with model.safetensors, config.json, tokenizer.json, alignment_tokenizer/
+published_small = "/path/to/cohere-transcribe-2.0-nano"
+published_large = "/path/to/cohere-transcribe-2.0"
+tuned_small = "/path/to/a/fine-tuned/small-model"
+tuned_large = "/path/to/a/fine-tuned/large-model"
+
+[golden]                    # what the C engine gave for private recordings, stage by stage
+tuned_small = "/path/to/golden/small"
+tuned_large = "/path/to/golden/large"
+
+[speed]
+sounds = "/path/to/a/folder/of/wav/files"
+
+[leaks]                     # words that must never be in this repository, one per line
+words = "context/priv/words.txt"
