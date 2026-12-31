@@ -3,17 +3,18 @@
 //! Nothing to use yet: `context/plan.md` in the repository says how far it is.
 #![deny(unsafe_op_in_unsafe_fn)]
 
-#[allow(dead_code)] // until a model is loaded
 mod config;
 mod error;
 mod kernel;
+#[cfg(test)]
+mod made_up;
 mod maths;
 mod memory;
+mod model;
 #[cfg(test)]
 mod private;
 mod product;
 mod team;
-#[allow(dead_code)]
 mod weights;
 
 pub use error::Error;
