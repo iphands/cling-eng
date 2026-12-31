@@ -31,8 +31,9 @@ Port first, improve later: until step 11 is done, do what the C engine does, in 
   **Done when** all four models (published and tuned, large and small) load in under 1.5 s from memory, and hostile files give errors.
   *Turned out*: 1.0 to 1.4 s and 0.2 s, by reading the file instead of mapping it ([model.md](model.md)). `made_up` writes the tiny model for tests.
 
-- [ ] **6. Spectrogram** ([frontend.md](frontend.md)). *Can be done alongside 2 to 5.*
+- [x] **6. Spectrogram** ([frontend.md](frontend.md)). *Can be done alongside 2 to 5.*
   **Done when** cuts and spectrograms equal the golden ones bit for bit.
+  *Turned out*: they do, on the machine where the golden data was made; on the target together with step 7.
 
 - [ ] **7. Encoder** ([encoder.md](encoder.md)). One chunk, then batches. Stage by stage: first convolutions, layer 0 (FF, attention, convolution, FF), all layers, bridge, keys and values.
   **Done when** every stage equals the golden one, with chunks alone and in batches.

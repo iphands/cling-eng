@@ -47,7 +47,7 @@ Then `x = sound + 1e-5 * noise`, and pre-emphasis `x[i] -= 0.97 * x[i - 1]` from
 - `ln(power + 2^-24)`.
 - Each band over the whole chunk: subtract the mean, divide by `(deviation + 1e-5)`. The variance is divided by **`mels - 1`**. Sums in `f64`.
 
-The published model has the window and the bands in its file (`preprocessor.featurizer.*`). A good test: ours are within 1e-6 of those.
+The published model has the window and the bands in its file (`preprocessor.featurizer.*`). A good test: ours are the same as those, to the 8 bits that bf16 keeps.
 
 The C engine does 8 mel frames at once with a plain radix-2 transform. The whole spectrogram is 0.6% of the time: write it simply.
 
