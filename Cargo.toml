@@ -5,7 +5,7 @@ members = ["crates/cling-eng", "crates/cling"]
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.85"
+rust-version = "1.99"
 license = "MIT OR Apache-2.0"
 authors = ["the cling-eng authors"]
 publish = false

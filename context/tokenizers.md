@@ -26,7 +26,7 @@ The alignment tokenizer's normalizer has regular expressions with look-behind an
 
 **By hand**, about 300 lines (decided in step 0 of the plan, after trying). The crate `tokenizers` is out:
 
-- 1.0.1 has no C in it, but **doesn't build with Rust 1.85**: `bitcannon`, which it always needs, asks for 1.89 (there is no older version of it), the `icu` crates for 1.88, and on 1.85.1 the build does fail.
+- 1.0.1 has no C in it, but it brings 103 crates where this takes 16. It also needs Rust 1.89, and the oldest version was 1.85 when this was decided. Not tried: whether it gives the same results.
 - 0.23.x compiles C and C++ by default (`onig`, `esaxx_fast`), and without them needs a feature meant for the web.
 
 What the two files need is little, and `Tokenizer` reads it from them, so nothing in it is only for English:
@@ -37,7 +37,7 @@ What the two files need is little, and `Tokenizer` reads it from them, so nothin
   one of under 6 bytes is looked up whole, and then the *shortest* entry it begins with replaces all of it. Longer ones, and those that aren't found, go character by character.
 - BPE: the characters (or their bytes, `<0xE2>`, when a character isn't a piece), then always the earliest merge, and of equal ones the leftmost. `<unk>` in a text is found before anything else is done.
 
-Tried on 1.85.1 and compared with Python's `tokenizers` 0.23.3 on 281,000 cases: every character in two surroundings, 60,000 random texts, every token by itself, 10,000 runs of tokens. All the same, but for the labels of words with a character
+Compared with Python's `tokenizers` 0.23.3 on 281,000 cases: every character in two surroundings, 60,000 random texts, every token by itself, 10,000 runs of tokens. All the same, but for the labels of words with a character
 that Python's own Unicode tables don't have yet (theirs are 15.0, used for NFKC and case folding; those of the crates are newer).
 
 NFKC: `unicode-normalization`. Case folding: `caseless` (`str::to_lowercase` isn't the same: `ß`). Both Rust only.

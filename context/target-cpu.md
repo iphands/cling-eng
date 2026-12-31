@@ -24,8 +24,8 @@
 
 ## The compiler there
 
-Rust **1.85.1** is what the target's operating system has, so that is the oldest version to support (`rust-version = "1.85"`), and the version to measure with. That leaves out, among others, safe functions with
-`#[target_feature]` (1.86): calling them takes `unsafe` here.
+Rust **1.99.1**, installed with rustup: the oldest version to support (`rust-version = "1.99"`), and the version to measure with. (The plan began with 1.85.1, which the target's operating system brings, and which is still there: a shell
+that hasn't loaded rustup's settings finds that one.) So functions with `#[target_feature]` can be safe, and most AVX intrinsics are safe inside of them; calling one from ordinary code still takes `unsafe`, after asking the processor.
 
 A program built on a newer system may not start there (a newer C library, or a compiler that demands a newer processor). Build on the target, or build with target `x86_64-unknown-linux-musl`; with the latter
 `ln`, `cos` and `sin` come from another library, so the last digits of the spectrogram change.

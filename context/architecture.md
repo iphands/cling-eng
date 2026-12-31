@@ -3,7 +3,7 @@
 ## Crates
 
 ```
-Cargo.toml              workspace, edition 2021, rust-version 1.85
+Cargo.toml              workspace, edition 2021, rust-version 1.99
 crates/cling-eng/       the library
 crates/cling/           the command and the server
 tools/                  check-leaks.sh, install-hooks.sh, check-no-c.sh, bench scripts
@@ -40,14 +40,14 @@ speed, do that instead of `Shared`.
 |---|---|---|
 | `memmap2` | mapping the model; big zeroed buffers with advice about huge pages | 0.9, Rust only |
 | `serde`, `serde_json` | the header, `config.json`, output | |
-| `fancy-regex` | the regular expressions in the tokenizer files, which look behind | needs Rust 1.66 |
+| `fancy-regex` | the regular expressions in the tokenizer files, which look behind | |
 | `unicode-segmentation`, `unicode-normalization`, `caseless` | words to letters: graphemes, NFKC, case folding | [tokenizers.md](tokenizers.md) |
 | `tiny_http` 0.12 | the server; only in `crates/cling` | without `ssl-*` features |
 | `lexopt` | arguments; only in `crates/cling` | or by hand |
 | for tests: `toml`, `loom` | private settings; `take` | |
 
 Not wanted: `rayon`, `ndarray`, `tokio`, BLAS of any kind, `*-sys` crates. `libc` and the like come in through `memmap2`: declarations only, no C is compiled. **CI checks it**: `tools/check-no-c.sh` finds no `cc`, `cmake`, `bindgen`, `pkg-config` or `*-sys` in the tree, for x86-64 and ARM.
-`tokenizers` is out: it needs a newer Rust.
+`tokenizers` is out: 103 crates in the tree where ours takes 16 ([tokenizers.md](tokenizers.md)).
 `safetensors` would work too, but reading the header with `serde_json` is some 80 lines and lets us check what we want to check.
 
 ## The interface

@@ -36,21 +36,21 @@ fn body(kc: usize, w: &[f32], x: &[f32], m: &mut [f32]) {
 pub fn plain(kc: usize, w: &[f32], x: &[f32], m: &mut [f32]) { body(kc, w, x, m) }
 
 #[target_feature(enable = "avx")]
-unsafe fn plain_avx(kc: usize, w: &[f32], x: &[f32], m: &mut [f32]) { body(kc, w, x, m) }
+fn plain_avx(kc: usize, w: &[f32], x: &[f32], m: &mut [f32]) { body(kc, w, x, m) }
 ```
 
 **This was tried**, on one core of the target, with everything in the near caches (`kc` 104, 96 rows):
 
-| | Rust 1.85, no options | with `-C target-cpu=native` |
-|---|---|---|
-| assembly | **22.8 GMAC/s** | 22.9 |
-| the same with AVX intrinsics | 22.3 | 21.8 to 22.3 |
-| `plain_avx` | **22.6** | 18.8 |
-| `plain`, for any x86-64 | 9.3 | 18.7 |
+| GMAC/s | Rust 1.85.1, no options | with `-C target-cpu=native` | Rust 1.99.1, no options | with `-C target-cpu=native` |
+|---|---|---|---|---|
+| assembly | **22.8** | 22.9 | **22.2 to 22.9** | 22.0 to 22.1 |
+| the same with AVX intrinsics | 22.3 | 21.8 to 22.3 | 21.8 to 22.3 | 21.8 to 22.4 |
+| `plain_avx` | **22.6** | 18.8 | **22.3 to 22.6** | 17.9 to 18.6 |
+| `plain`, for any x86-64 | 9.3 | 18.7 | 7.7 | 17.9 to 18.3 |
 
 **All of them gave the same bits.** Two things to learn from it:
 
-- Plain Rust, compiled for AVX, is 1% behind the assembly here. Whether that lasts inside the engine, where weights come from the shared cache, has to be measured: the assembly also fetches weights ahead, which plain Rust can't. If the
+- Plain Rust, compiled for AVX, is 1% behind the assembly here, with both versions of Rust. Whether that lasts inside the engine, where weights come from the shared cache, has to be measured: the assembly also fetches weights ahead, which plain Rust can't. If the
   difference in the engine is under 2%, tell the owner: then the assembly could go.
 - **`target-cpu=native` made it slower** on this processor. Don't set it in the project. Let the program pick at startup, with `is_x86_feature_detected!("avx")`.
 
@@ -80,7 +80,7 @@ On a processor without AVX the assembly is skipped, **and the test says so**, ra
 
 ## The assembly
 
-In `kernel.h` of the C engine; 8 steps unrolled, aligned to 32. As Rust's `asm!` this works on 1.85 (shortened to one step here):
+In `kernel.h` of the C engine; 8 steps unrolled, aligned to 32. As Rust's `asm!` this works (shortened to one step here):
 
 ```rust
 #[target_feature(enable = "avx")]

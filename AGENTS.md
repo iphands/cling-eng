@@ -12,7 +12,7 @@ A speech-to-text engine in pure Rust for Cohere's two Transcribe 2.0 models, tun
 - **No C or C++** anywhere in the dependency tree. A new crate needs a reason in `context/architecture.md`.
 - Assembly only in `kernel::x86`. **Everything has to build and pass without it** (`--no-default-features`), and every kernel has to give the same bits as the plain Rust. No `mul_add`, no "fast maths", no changes to MXCSR.
 - `unsafe` only in the modules that `context/architecture.md` names, each block with a `SAFETY:` comment.
-- Rust 1.85 has to be enough. Don't set `target-cpu` in the project: it was slower.
+- Rust 1.99 has to be enough. Don't set `target-cpu` in the project: it was slower.
 - The same words and word times as the C engine. If a change alters any, stop and find out why; don't adjust the expected result.
 - `vendor/` is to read, build and compare with. Don't copy its comments: some name private things.
 - Claims about speed need a measurement on the target, in turns with the C engine (`context/performance.md`). Write down what didn't help, too.
