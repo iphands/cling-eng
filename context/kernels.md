@@ -7,7 +7,7 @@ m[row][24] += w[k][row] * x[k][24]      for k in 0..kc, row in 0..rows
 ```
 
 - `w`: `kc` steps of `rows` numbers. `x`: `kc` steps of 24. `m`: `rows` times 24. `kc` divides by 8. `x` and `m` lie on 32 bytes, `w` may lie anywhere.
-- Wanted: 3, 2 and 1 rows by 24; and 3 rows by just the first 8 or 16 of the 24, for the decoder's last panel.
+- Wanted: 3, 2 and 1 rows by 24; and the same by just the first 8 or 16 of the 24, for the decoder's last panel. `Kernel::rows` takes any number of rows, so that it checks and chooses once for many.
 
 **Why 3 × 24.** With one multiplication and one addition per cycle, 9 of each per step are the limit; 3 broadcasts and 3 loads leave the other ports time enough. The usual 6 × 16 gets to 89% of the ceiling, this to 95.5%.
 9 registers for sums, 3 for `x`, 1 for the weight, 1 for products: 14 of 16.
@@ -104,15 +104,27 @@ unsafe fn k3(kc: usize, w: *const f32, x: *const f32, m: *mut f32) {
 
 - Labels: a number, and not one made of only 0s and 1s (`2:` is fine).
 - Weights are asked for 640 bytes ahead: +10% in a loop by itself, hardly anything in the engine. The C also asks for the next results (`prefetcht0` at 288 to 544 from `m`).
+- **The compiler puts no `vzeroupper` after assembly**, so `asm_rows` ends with one of its own (seen in the machine code; a test asks the processor, where that can tell, which the target can't).
 - It takes pointers, so the function around it checks all lengths and the alignment, in release builds too: once per call is nothing.
 
 ## The rest of the vector code
 
-`exp`, SiLU, GELU, norms, softmax, sums for Strassen: the same recipe. Write them once in plain Rust over `[f32; 8]` or `[f32; 24]` with fixed lengths, marked `#[inline(always)]`, and compile each *whole step* (not each little function) a second time inside a
-`#[target_feature(enable = "avx")]` function. Things to watch:
+`exp`, SiLU, GELU, norms, softmax, sums for Strassen: the same recipe. Write them once in plain Rust over `[f32; 8]`, marked `#[inline(always)]`, and hand each *whole step* (not each little function) to `Kernel::run`, which compiles it a second time inside a
+`#[target_feature(enable = "avx")]` function. That needs no `unsafe` outside of `kernel`:
+
+```rust
+kernel.run(#[inline(always)] || for (y, x) in y.iter_mut().zip(x) { *y = (F8(*x) * scale).exp().0 })
+```
+
+**Tried**, by looking at the machine code: RMS norm and `exp` come out as if written with intrinsics, all 256 bits wide. What it takes:
+
+- `#[inline(always)]` **on the closure too**. Without it the closure is compiled apart, for any x86-64, and the AVX function just jumps there;
+- take 8 numbers out *by value*, work on those, put them back. `a[i] += b[i] * b[i]` on two slices came out one number at a time, since inside a closure the compiler can't tell that they don't overlap;
+- no `if` around single lanes: `exp`'s limit is a mask of bits, and `2^n` is made by adding 1.5 * 2^23 to `n` and shifting the bits, which needs no conversion to whole numbers.
+
+More things to watch:
 
 - a function marked with a feature can't be inlined into one without it: the border has to be around big pieces of work;
-- closures and iterators can fall outside of that border: look at the machine code of the slow ones;
 - `max` as the processor does it is `if a > b { a } else { b }`; `f32::max` treats NaN otherwise and may be slower;
 - rounding to whole numbers is `round_ties_even`;
 - sums across (`dot`) depend on how many partial sums there are. The C engine uses 4 × 8, added as `(s0 + s1) + (s2 + s3)`, and then halves. Do the same.

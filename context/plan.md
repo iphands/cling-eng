@@ -15,8 +15,9 @@ Port first, improve later: until step 11 is done, do what the C engine does, in 
   **Done when** a test reads all cases and prints how many, and no name.
   *Turned out*: `oracle.so` and the normal build agree on everything. The C copy now writes all stages of all chunks, also inside layer 0 (`ff1`, `att`, `conv`), `bridge`, `mid`, `marks` and `kv`. No recording had three chunks, so there is an eleventh case: all of them end to end.
 
-- [ ] **2. Kernels** ([kernels.md](kernels.md)). `plain`, `plain_avx`, `asm`; the choice at startup; the one test for all.
+- [x] **2. Kernels** ([kernels.md](kernels.md)). `plain`, `plain_avx`, `asm`; the choice at startup; the one test for all.
   **Done when** all give equal bits, `--no-default-features` builds, and on the target the assembly is within 2% of 22.8 GMAC/s in the near caches.
+  *Turned out*: 22.8 to 22.9, and plain Rust for AVX 21.0 to 22.7. The assembly needed its own `vzeroupper`. `cargo test --release -- --ignored speed_kernels` measures.
 
 - [ ] **3. Maths, memory, team** ([threads.md](threads.md)). `exp`, SiLU, GELU, norms; big buffers; `Shared`; `take`.
   **Done when** `exp` is within 3e-7 from -60 to 88, a million random steps with 1 to 20 threads lose and double nothing, a panic in a worker comes out as an error, and Miri is content.
