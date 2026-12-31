@@ -79,7 +79,7 @@ fn made_up(rows: usize, seed: u32) -> Vec<f32> {
 #[test]
 fn kernels_and_threads_change_nothing() {
     let folder = Folder::new();
-    MadeUp::new(64, 8).write(&folder, "");
+    MadeUp::new(256, 8).write(&folder, "");
     // 4 + 1 panels or more, so that Strassen and the plain product are both used; borders at 25, 26, 36 and 74 frames
     let sizes = [200, 8, 80, 300, 2, 9, 100, 190];
     let mels: Vec<_> = sizes.iter().map(|&n| made_up(n, n as u32)).collect();
@@ -112,7 +112,7 @@ fn kernels_and_threads_change_nothing() {
 #[test]
 fn neighbours_do_not_matter() {
     let folder = Folder::new();
-    MadeUp::new(64, 8).write(&folder, "");
+    MadeUp::new(256, 8).write(&folder, "");
     let mut s = Setup::new(folder.path(), 4, 8);
     let kernel = Kernel::choose(KernelChoice::Auto).unwrap();
     let mels: Vec<_> = [150, 2, 77, 200, 40].iter().map(|&n| made_up(n, n as u32)).collect();

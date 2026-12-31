@@ -51,9 +51,11 @@ pub const fn mels(samples: usize) -> usize {
 pub const fn frames(mels: usize) -> usize {
     mels.div_ceil(2).div_ceil(2).div_ceil(2)
 }
+/// The most tokens for any chunk.
+pub const MOST_TOKENS: usize = 512;
 /// The most tokens that the decoder may write for each chunk of a recording of so many samples.
 pub fn most_tokens(samples: usize) -> usize {
-    (30 + samples / (RATE / 8)).min(512)
+    (30 + samples / (RATE / 8)).min(MOST_TOKENS)
 }
 
 /// PyTorch's random numbers: the Mersenne Twister, MT19937.

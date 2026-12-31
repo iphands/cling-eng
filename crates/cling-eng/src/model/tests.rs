@@ -82,7 +82,7 @@ fn check(m: &Model, l: &Linear, names: &[String], file: &WeightFile, team: &mut 
 /// Without any one tensor, or with one of another shape, it is an error that names the tensor.
 #[test]
 fn missing_and_misshapen_tensors() {
-    let all = MadeUp::new(64, 8);
+    let all = MadeUp::new(256, 8);
     let next = AtomicUsize::new(0);
     std::thread::scope(|s| {
         for _ in 0..8 {
@@ -115,7 +115,7 @@ fn missing_and_misshapen_tensors() {
 
 #[test]
 fn hostile_settings_are_errors() {
-    let good = MadeUp::new(64, 8).config;
+    let good = MadeUp::new(256, 8).config;
     assert!(Config::read(good.to_string().as_bytes()).is_ok());
     for (part, name, value) in [
         ("", "model_type", json!("whisper")),
@@ -138,7 +138,7 @@ fn hostile_settings_are_errors() {
         ("decoder_config", "head_dim", json!(12)),
         ("decoder_config", "num_key_value_heads", json!(4)),
         ("decoder_config", "num_key_value_heads", json!(12)),
-        ("decoder_config", "eos_token_id", json!(64)),
+        ("decoder_config", "eos_token_id", json!(256)),
         ("alignment_head_config", "word_boundary_layer", json!(3)),
         ("alignment_head_config", "word_boundary_dilations", json!([1, 2, 4])),
     ] {
@@ -153,7 +153,7 @@ fn hostile_settings_are_errors() {
     // sizes that are fine by themselves, but not for the products
     let mut team = Team::new(1, 100, 10).unwrap();
     let folder = Folder::new();
-    MadeUp::new(66, 8).write(&folder, "");
+    MadeUp::new(258, 8).write(&folder, "");
     assert!(why(&folder, &mut team).contains("can't multiply"));
     let nothing = Folder::new();
     assert!(why(&nothing, &mut team).contains("config.json can't be read"));
@@ -168,7 +168,7 @@ fn hostile_settings_are_errors() {
 fn files_cut_short() {
     let mut team = Team::new(1, 100, 10).unwrap();
     let folder = Folder::new();
-    let made = MadeUp::new(64, 8);
+    let made = MadeUp::new(256, 8);
     made.write(&folder, "");
     let all = made.file("");
     for n in [0, 7, 8, 9, 100, 5000, all.len() / 2, all.len() - 1] {

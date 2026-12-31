@@ -45,6 +45,18 @@ pub struct DecoderConfig {
     pub end: usize,
 }
 
+impl Config {
+    /// Tokens before any text.
+    pub const PROMPT: usize = 6;
+}
+
+impl DecoderConfig {
+    /// The start, and then: context, transcript, punctuation and capitals, verbatim, English. See `context/model.md`.
+    pub fn prompt(&self) -> [u32; Config::PROMPT] {
+        [self.start as u32, 7, 4, 5, 221, 62]
+    }
+}
+
 /// A place in the settings, for messages that say where something is wrong.
 struct At<'a> {
     all: &'a Value,
@@ -148,7 +160,10 @@ impl Config {
             (d.heads.is_multiple_of(d.key_heads), "the decoder's heads have to share the keys evenly"),
             (self.layers <= 1000 && d.layers <= 1000, "there are too many layers"),
             (self.label_layer < self.layers && self.boundary_layer < self.layers, "the timing heads listen to a layer that isn't there"),
-            (d.start < d.tokens && d.end < d.tokens, "the first or the last token isn't in the vocabulary"),
+            (
+                d.prompt().iter().all(|&t| (t as usize) < d.tokens) && d.end < d.tokens,
+                "the first tokens or the last aren't in the vocabulary",
+            ),
         ] {
             if !right {
                 return Err(Error::Model(format!("config.json: {what}")));

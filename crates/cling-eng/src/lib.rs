@@ -5,6 +5,7 @@
 
 mod batch;
 mod config;
+mod decoder;
 mod encoder;
 mod error;
 mod frontend;

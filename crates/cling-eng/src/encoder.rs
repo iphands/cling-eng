@@ -787,7 +787,7 @@ unsafe fn put(to: Shared<f32>, at: usize, pair: &Pair, from: &[f32]) {
 
 /// Rotary places: the first half of the channels and the second turn around each other, by the frame's place. Times `scale`.
 #[inline(always)]
-fn turn(q: &mut [f32], co: &[f32], si: &[f32], scale: f32) {
+pub fn turn(q: &mut [f32], co: &[f32], si: &[f32], scale: f32) {
     let q = panel_mut(q);
     let half = q.len() / 2;
     let (a, b) = q.split_at_mut(half);
