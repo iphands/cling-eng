@@ -10,6 +10,10 @@ license = "MIT OR Apache-2.0"
 authors = ["the cling-eng authors"]
 publish = false
 
+# All checks, but tests that don't take minutes.
+[profile.dev]
+opt-level = 1
+
 [profile.release]
 lto = "fat"
 codegen-units = 1
