@@ -20,6 +20,7 @@ mod model;
 mod private;
 mod product;
 mod team;
+mod text;
 mod weights;
 
 pub use error::Error;

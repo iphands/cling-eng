@@ -38,11 +38,13 @@ Port first, improve later: until step 11 is done, do what the C engine does, in 
 - [ ] **7. Encoder** ([encoder.md](encoder.md)). One chunk, then batches. Stage by stage: first convolutions, layer 0 (FF, attention, convolution, FF), all layers, bridge, keys and values.
   **Done when** every stage equals the golden one, with chunks alone and in batches.
 
-- [ ] **8. Decoder** ([decoder.md](decoder.md)). First one chunk at a time, then side by side with refills, then stragglers.
+- [x] **8. Decoder** ([decoder.md](decoder.md)). First one chunk at a time, then side by side with refills, then stragglers.
   **Done when** tokens are the same and probabilities within 1e-3 of golden (equal bits when the batches are the same).
+  *Turned out*: equal bits, both models, each recording alone and all of them together.
 
-- [ ] **9. Text** ([tokenizers.md](tokenizers.md)). *Can be done alongside 2 to 8.*
+- [x] **9. Text** ([tokenizers.md](tokenizers.md)). *Can be done alongside 2 to 8.*
   **Done when** the public word list, all tokens, and all private texts and labels are right.
+  *Turned out*: they are.
 
 - [ ] **10. Word times** ([word-times.md](word-times.md)). `spread` and `place` first, on made-up cases (*any time*); then the boundary head; then recordings of several chunks.
   **Done when** all word times are the same to the hundredth.

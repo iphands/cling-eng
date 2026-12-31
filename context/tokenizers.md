@@ -26,7 +26,7 @@ The alignment tokenizer's normalizer has regular expressions with look-behind an
 
 **By hand**, about 300 lines (decided in step 0 of the plan, after trying). The crate `tokenizers` is out:
 
-- 1.0.1 has no C in it, but it brings 103 crates where this takes 16. It also needs Rust 1.89, and the oldest version was 1.85 when this was decided. Not tried: whether it gives the same results.
+- 1.0.1 has no C in it, but it brings 103 crates where this takes 17. It also needs Rust 1.89, and the oldest version was 1.85 when this was decided. Not tried: whether it gives the same results.
 - 0.23.x compiles C and C++ by default (`onig`, `esaxx_fast`), and without them needs a feature meant for the web.
 
 What the two files need is little, and `Tokenizer` reads it from them, so nothing in it is only for English:

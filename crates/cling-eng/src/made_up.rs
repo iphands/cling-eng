@@ -183,13 +183,55 @@ impl MadeUp {
     }
 
     pub fn write(&self, folder: &Folder, before: &str) {
-        std::fs::write(folder.path().join("config.json"), self.config.to_string()).unwrap();
+        self.write_settings(folder);
         std::fs::write(folder.path().join("model.safetensors"), self.file(before)).unwrap();
+    }
+
+    /// The settings, and two tokenizers: the text consists of the letters a to h, and words are timed by a, b, c, d, e and `ab`.
+    fn write_settings(&self, folder: &Folder) {
+        let write = |name: &str, what: &Value| std::fs::write(folder.path().join(name), what.to_string()).unwrap();
+        write("config.json", &self.config);
+        std::fs::create_dir_all(folder.path().join("alignment_tokenizer")).unwrap();
+        let size = |what: &str| self.config[what]["vocab_size"].as_u64().unwrap();
+        let special = [0, 3, 4, 5, 7, 62, 221];
+        let piece = |i: u64| match i {
+            _ if special.contains(&i) => format!("<|{i}|>"),
+            16..32 => format!("<0x{:02X}>", 0xb3 + i),
+            _ => {
+                let letters = format!("{i:o}").bytes().map(|b| (b - b'0' + b'a') as char).collect::<String>();
+                format!("{}{letters}", if i.is_multiple_of(3) { "\u{2581}" } else { "" })
+            }
+        };
+        let pieces: Map<String, Value> = (0..size("decoder_config")).map(|i| (piece(i), json!(i))).collect();
+        let added: Vec<Value> = special.iter().map(|&i| json!({"id": i, "content": piece(i), "special": true})).collect();
+        write(
+            "tokenizer.json",
+            &json!({
+                "added_tokens": added,
+                "normalizer": {"type": "Sequence", "normalizers": [
+                    {"type": "Prepend", "prepend": "\u{2581}"}, {"type": "Replace", "pattern": {"String": " "}, "content": "\u{2581}"}]},
+                "model": {"type": "BPE", "vocab": pieces, "merges": []},
+            }),
+        );
+        let first = ["<unk>", "\u{2581}", "a", "b", "c", "d", "e", "ab"];
+        let letter = |i: u64| first.get(i as usize).map_or(format!("<{i}>"), |s| s.to_string());
+        let letters: Map<String, Value> = (0..size("alignment_head_config")).map(|i| (letter(i), json!(i))).collect();
+        write(
+            "alignment_tokenizer/tokenizer.json",
+            &json!({
+                "added_tokens": [{"id": 0, "content": "<unk>", "special": true}],
+                "normalizer": {"type": "Sequence", "normalizers": [
+                    {"type": "Replace", "pattern": {"Regex": "(?<!a)[[a-h]&&[^a-e]]"}, "content": ""},
+                    {"type": "Strip", "strip_left": true, "strip_right": true},
+                    {"type": "Prepend", "prepend": "\u{2581}"}]},
+                "model": {"type": "BPE", "unk_token": "<unk>", "vocab": letters, "merges": ["a b"]},
+            }),
+        );
     }
 
     /// With zeros for all weights, which takes no time and no space.
     pub fn write_zeros(&self, folder: &Folder) {
-        std::fs::write(folder.path().join("config.json"), self.config.to_string()).unwrap();
+        self.write_settings(folder);
         let (header, size) = self.header("");
         let mut file = File::create(folder.path().join("model.safetensors")).unwrap();
         file.write_all(&header).unwrap();
