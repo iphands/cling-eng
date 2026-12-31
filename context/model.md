@@ -3,7 +3,7 @@
 | | large | small |
 |---|---|---|
 | published as | `CohereLabs/cohere-transcribe-2.0` | `CohereLabs/cohere-transcribe-2.0-nano` |
-| licence of the weights | see its page | Apache 2.0 |
+| licence of the weights | Apache 2.0 | Apache 2.0 |
 | file | 4.3 GB, bf16 | 0.9 GB, bf16 |
 | encoder: width `D`, layers | 1280, 48 | 768, 24 |
 | encoder: feed-forward `F = 3 D`, heads × size | 3840, 8 × 160 | 2304, 8 × 96 |
