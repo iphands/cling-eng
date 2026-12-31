@@ -4,5 +4,6 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 
 mod kernel;
+mod maths;
 #[cfg(test)]
 mod private;

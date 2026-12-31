@@ -14,3 +14,6 @@ publish = false
 lto = "fat"
 codegen-units = 1
 debug = "line-tables-only"
+
+[workspace.lints.clippy]
+needless_range_loop = "allow" # several arrays at the same place read best with a number, and compile best too
