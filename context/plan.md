@@ -19,9 +19,9 @@ Port first, improve later: until step 11 is done, do what the C engine does, in 
   **Done when** all give equal bits, `--no-default-features` builds, and on the target the assembly is within 2% of 22.8 GMAC/s in the near caches.
   *Turned out*: 22.8 to 22.9, and plain Rust for AVX 21.0 to 22.7. The assembly needed its own `vzeroupper`. `cargo test --release -- --ignored speed_kernels` measures.
 
-- [ ] **3. Maths, memory, team** ([threads.md](threads.md)). `exp`, SiLU, GELU, norms; big buffers; `Shared`; `take`.
+- [x] **3. Maths, memory, team** ([threads.md](threads.md)). `exp`, SiLU, GELU, norms; big buffers; `Shared`; `take`.
   **Done when** `exp` is within 3e-7 from -60 to 88, a million random steps with 1 to 20 threads lose and double nothing, a panic in a worker comes out as an error, and Miri is content.
-  *So far*: all there, and all passes but for Miri, which hasn't been run yet: it needs a nightly Rust (137 MB). `exp` is within 1.3e-7 from -60 to 88.
+  *Turned out*: `exp` is within 1.3e-7 from -60 to 88. Miri is content, for the team with 32 different orders of events (`-Zmiri-many-seeds`); it needs a nightly Rust, installed beside the usual one. No `loom` ([threads.md](threads.md)).
 
 - [ ] **4. Products** ([products.md](products.md)). Tables proven, packing, `few`, then `many`.
   **Done when** every shape is right, with equal bits for all kernels, all numbers of threads, and the C. **Speed: at least 97% of the C's `test_mul` for every shape, on the target.** Don't go on until it is: 72% of the time is here.
