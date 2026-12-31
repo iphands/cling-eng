@@ -30,8 +30,7 @@ return None
 
 - Every worker has to come to the same steps in the same order with the same `n`. So `n` may only depend on things that don't change during the program.
 - What was written in a step can be read in the next: `done` with release and acquire takes care of that, also for someone who arrives late.
-- The large model takes about 25,000 steps per batch. The counters are cleared before the next program, once everyone is out. In C it is a fixed list of 65,536 and the program stops if that is too few. In Rust: work the number out
-  beforehand, or return an error.
+- The large model takes about 25,000 steps per batch. The counters are cleared before the next program, once everyone is out. In C it is a fixed list of 65,536 and the program stops if that is too few. In Rust `Team::new` is told how many, and one too many is an error from `run`.
 
 Between programs a thread spins 20,000 pauses, then sleeps. In Rust, `std::thread::park` or a `Condvar` will do.
 
@@ -47,7 +46,8 @@ The pieces of a step write to different parts of the same buffer, and which part
 - one small type, say `Shared<f32>`: a pointer and a length, `Sync`, with an `unsafe fn slice_mut(&self, range)` that checks the bounds always and, in debug builds, **that nobody else holds an overlapping piece in the same step**;
 - each caller says in a `SAFETY:` comment why its pieces don't overlap;
 - run the tests of the team and of the products with the plain kernel under **Miri**, with small sizes;
-- a test of `take` with `loom`, or at least a long one with random pauses.
+- a long test of `take` with random pauses: a million steps, 1 to 20 threads (`a_million_steps`). `loom` would need its own kind of every atomic, all through `team`; not worth it as long as Miri is content.
+- How the overlap check works: in debug builds a buffer notes for each number which piece of which step wrote and read it last. Outside of a step nothing is checked.
 
 Outcomes must not depend on the number of threads: test with 1, 2, 3, 7 and 10, bit for bit.
 

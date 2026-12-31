@@ -21,6 +21,7 @@ Port first, improve later: until step 11 is done, do what the C engine does, in 
 
 - [ ] **3. Maths, memory, team** ([threads.md](threads.md)). `exp`, SiLU, GELU, norms; big buffers; `Shared`; `take`.
   **Done when** `exp` is within 3e-7 from -60 to 88, a million random steps with 1 to 20 threads lose and double nothing, a panic in a worker comes out as an error, and Miri is content.
+  *So far*: all there, and all passes but for Miri, which hasn't been run yet: it needs a nightly Rust (137 MB). `exp` is within 1.3e-7 from -60 to 88.
 
 - [ ] **4. Products** ([products.md](products.md)). Tables proven, packing, `few`, then `many`.
   **Done when** every shape is right, with equal bits for all kernels, all numbers of threads, and the C. **Speed: at least 97% of the C's `test_mul` for every shape, on the target.** Don't go on until it is: 72% of the time is here.
