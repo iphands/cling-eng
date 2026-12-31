@@ -278,7 +278,10 @@ mod tests {
         }
         assert!(Buffer::<u16>::new(0, Pages::Huge).unwrap().is_empty());
         assert!(Buffer::<f32>::new(usize::MAX / 2, Pages::Huge).is_none());
-        assert!(Buffer::<f32>::new(1 << 60, Pages::Huge).is_none());
+        if !cfg!(miri) {
+            // Miri would stop there and then
+            assert!(Buffer::<f32>::new(1 << 60, Pages::Huge).is_none());
+        }
     }
 
     #[test]

@@ -45,6 +45,16 @@ jobs:
       - run: cargo check --locked --target aarch64-unknown-linux-gnu --no-default-features
       - run: cargo check --locked --target aarch64-unknown-linux-gnu
 
+  miri:
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: nightly
+      MIRIFLAGS: -Zmiri-disable-isolation
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install nightly --profile minimal --component miri,rust-src
+      - run: cargo miri test --locked -p cling-eng --lib --no-default-features -- team memory maths
+
   rules:
     runs-on: ubuntu-latest
     steps:
