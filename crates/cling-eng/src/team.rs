@@ -451,9 +451,11 @@ mod tests {
     fn it_sleeps_and_wakes_up() {
         let mut team = Team::new(4, 1, 4).unwrap();
         for _ in 0..if FEW { 1 } else { 5 } {
-            std::thread::sleep(std::time::Duration::from_millis(20));
-            if !FEW {
-                assert_eq!(team.inner.asleep.load(SeqCst), 3);
+            // soon on a quiet machine, but there is no saying when on a busy one
+            let start = std::time::Instant::now();
+            while !FEW && team.inner.asleep.load(SeqCst) < 3 {
+                assert!(start.elapsed().as_secs() < 20, "they don't go to sleep");
+                std::thread::sleep(std::time::Duration::from_millis(1));
             }
             let here = Mutex::new(0);
             team.run(&|w| {
