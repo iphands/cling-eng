@@ -2,3 +2,6 @@
 //!
 //! Nothing to use yet: `context/plan.md` in the repository says how far it is.
 #![deny(unsafe_op_in_unsafe_fn)]
+
+#[cfg(test)]
+mod private;
