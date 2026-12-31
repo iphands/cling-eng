@@ -10,9 +10,10 @@ Port first, improve later: until step 11 is done, do what the C engine does, in 
   *Turned out*: `tokenizers` 1.0.1 didn't build with Rust 1.85, the oldest version at the time. Ours is written by hand and gives what Python's gives ([tokenizers.md](tokenizers.md)). After that the oldest version became **1.99**, which the target now has; the crate would build with that,
   but ours stays: it is done, tested, and 16 crates instead of 103. Miri joins CI in step 3, when there is something for it to look at.
 
-- [ ] **1. Golden data and private settings.** `private.example.toml`, the reader for it (tests only), and the export script in `context/priv/`, which runs the C engine's `oracle.so`. The C has a function to look at some stages (`hear_peek`); add more in `vendor/` as you need them.
+- [x] **1. Golden data and private settings.** `private.example.toml`, the reader for it (tests only), and the export script in `context/priv/`, which runs the C engine's `oracle.so`. The C has a function to look at some stages (`hear_peek`); add more in `vendor/` as you need them.
   First make sure that `oracle.so` still gives the texts and times that the normal build does, for all recordings and both models.
   **Done when** a test reads all cases and prints how many, and no name.
+  *Turned out*: `oracle.so` and the normal build agree on everything. The C copy now writes all stages of all chunks, also inside layer 0 (`ff1`, `att`, `conv`), `bridge`, `mid`, `marks` and `kv`. No recording had three chunks, so there is an eleventh case: all of them end to end.
 
 - [ ] **2. Kernels** ([kernels.md](kernels.md)). `plain`, `plain_avx`, `asm`; the choice at startup; the one test for all.
   **Done when** all give equal bits, `--no-default-features` builds, and on the target the assembly is within 2% of 22.8 GMAC/s in the near caches.

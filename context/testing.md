@@ -59,8 +59,11 @@ Every entry may be missing; then its tests are skipped, and say so. `CLING_PRIVA
 |---|---|
 | `sound.f32` | samples, little-endian |
 | `result.json` | text, certainty, complete, words with times in hundredths, chunks as `[from, to]`, tokens and their probabilities per chunk |
-| `<stage>.<chunk>.f32` | mel, sub, layer0, layer8, last, enc, marks, … as `[frame][number]` |
-| `stages.json` | the shapes of those |
+| `<stage>.<chunk>.f32` | each chunk alone in its batch: mel, sub, ff1, att, conv, layer0, layer8, last, enc, bridge, mid, marks as `[frame][number]`, and kv as it lies in memory |
+| `whole/` | the same with all chunks of the recording in one batch |
+| `stages.json` | how many numbers a row of each has |
+
+and `together/`, all recordings handed over at once: `results.json`, and the stages with the chunks counted through. `src/private.rs` in the library reads all of it.
 
 It is made with the C engine, by a script in `priv/`, and stays wherever `private.toml` says, outside the repository.
 
