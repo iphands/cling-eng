@@ -5,5 +5,7 @@
 
 mod kernel;
 mod maths;
+mod memory;
 #[cfg(test)]
 mod private;
+mod team;
