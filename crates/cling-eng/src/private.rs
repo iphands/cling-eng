@@ -20,9 +20,7 @@ pub fn say(what: impl Display) {
 fn read(file: &Path) -> Result<Table, String> {
     let text = std::fs::read_to_string(file).map_err(|_| "no private.toml".to_string())?;
     text.parse().map_err(|e: toml::de::Error| {
-        let line = e
-            .span()
-            .map_or(0, |s| text[..s.start].matches('\n').count() + 1);
+        let line = e.span().map_or(0, |s| text[..s.start].matches('\n').count() + 1);
         format!("private.toml can't be read: line {line}")
     })
 }
@@ -39,10 +37,7 @@ pub fn setting(section: &str, name: &str) -> Result<PathBuf, String> {
         Err(why) if file.exists() => panic!("{why}"),
         other => other?,
     };
-    let value = all
-        .get(section)
-        .and_then(|s| s.get(name))
-        .and_then(|v| v.as_str());
+    let value = all.get(section).and_then(|s| s.get(name)).and_then(|v| v.as_str());
     let path = top().join(value.ok_or(format!("private.toml has no {name} under [{section}]"))?);
     if path.exists() {
         Ok(path)
@@ -63,15 +58,9 @@ impl Case {
     fn open(folder: PathBuf, number: usize) -> Case {
         let json = |name| {
             let text = std::fs::read(folder.join(name)).ok();
-            text.and_then(|t| serde_json::from_slice(&t).ok())
-                .unwrap_or_else(|| panic!("case {number}: {name} can't be read"))
+            text.and_then(|t| serde_json::from_slice(&t).ok()).unwrap_or_else(|| panic!("case {number}: {name} can't be read"))
         };
-        Case {
-            result: json("result.json"),
-            stages: json("stages.json"),
-            number,
-            folder,
-        }
+        Case { result: json("result.json"), stages: json("stages.json"), number, folder }
     }
 
     pub fn sound(&self) -> Vec<f32> {
@@ -102,26 +91,20 @@ impl Case {
     }
 
     fn bytes(&self, name: &str) -> Vec<u8> {
-        std::fs::read(self.folder.join(name))
-            .unwrap_or_else(|_| panic!("case {}: no {name}", self.number))
+        std::fs::read(self.folder.join(name)).unwrap_or_else(|_| panic!("case {}: no {name}", self.number))
     }
 }
 
 fn floats(bytes: &[u8]) -> Vec<f32> {
     assert_eq!(bytes.len() % 4, 0, "half a number at the end");
-    let four = bytes.chunks_exact(4);
-    four.map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
-        .collect()
+    bytes.as_chunks::<4>().0.iter().map(|&b| f32::from_le_bytes(b)).collect()
 }
 
 /// All cases of a model (`tuned_small` or `tuned_large`), or why there are none.
 pub fn cases(model: &str) -> Result<Vec<Case>, String> {
     let folder = setting("golden", model)?;
-    let cases: Vec<Case> = (1..)
-        .map(|n| (folder.join(format!("case-{n:02}")), n))
-        .take_while(|(f, _)| f.exists())
-        .map(|(f, n)| Case::open(f, n))
-        .collect();
+    let cases: Vec<Case> =
+        (1..).map(|n| (folder.join(format!("case-{n:02}")), n)).take_while(|(f, _)| f.exists()).map(|(f, n)| Case::open(f, n)).collect();
     if cases.is_empty() {
         return Err(format!("no golden data for {model}"));
     }
@@ -131,12 +114,7 @@ pub fn cases(model: &str) -> Result<Vec<Case>, String> {
 #[test]
 fn settings_are_read() {
     let example = read(&top().join("private.example.toml")).unwrap();
-    for (section, name) in [
-        ("models", "published_small"),
-        ("golden", "tuned_large"),
-        ("speed", "sounds"),
-        ("leaks", "words"),
-    ] {
+    for (section, name) in [("models", "published_small"), ("golden", "tuned_large"), ("speed", "sounds"), ("leaks", "words")] {
         assert!(example[section][name].is_str(), "[{section}] {name}");
     }
     let none = read(Path::new("/nowhere/private.toml"));
@@ -172,10 +150,7 @@ fn private_golden_data_is_whole() {
             assert_eq!(parts[parts.len() - 1].1, sound.len());
             for (k, _) in parts.iter().enumerate() {
                 let rows = |list: &str| case.result[list][k].as_u64().unwrap() as usize;
-                for stage in [
-                    "mel", "sub", "ff1", "att", "conv", "layer0", "layer8", "last", "enc",
-                    "bridge", "mid", "marks", "kv",
-                ] {
+                for stage in ["mel", "sub", "ff1", "att", "conv", "layer0", "layer8", "last", "enc", "bridge", "mid", "marks", "kv"] {
                     let mels = matches!(stage, "mel" | "marks");
                     let size = rows(if mels { "mels" } else { "frames" }) * case.width(stage);
                     for x in [case.stage(stage, k), case.stage_whole(stage, k)] {
@@ -189,9 +164,6 @@ fn private_golden_data_is_whole() {
                 chunks += 1;
             }
         }
-        say(format!(
-            "{model}: {} cases, {chunks} chunks, {files} stages",
-            cases.len()
-        ));
+        say(format!("{model}: {} cases, {chunks} chunks, {files} stages", cases.len()));
     }
 }
