@@ -1,0 +1,19 @@
+# built
+/target/
+
+# never to be published: private notes, settings, reference code, recordings, model files
+/context/priv/
+/private.toml
+/private/
+/vendor/
+/models/
+/golden/
+*.m4a
+*.mp3
+*.wav
+*.flac
+*.pcm
+*.f32
+*.npz
+*.npy
+*.safetensors
