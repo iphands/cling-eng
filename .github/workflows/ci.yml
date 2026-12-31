@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install nightly --profile minimal --component miri,rust-src
-      - run: cargo miri test --locked -p cling-eng --lib --no-default-features -- team memory maths
+      - run: cargo miri test --locked -p cling-eng --lib --no-default-features -- team memory maths product --skip the_tables
 
   rules:
     runs-on: ubuntu-latest

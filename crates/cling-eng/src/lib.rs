@@ -11,6 +11,7 @@ mod maths;
 mod memory;
 #[cfg(test)]
 mod private;
+mod product;
 mod team;
 #[allow(dead_code)]
 mod weights;
