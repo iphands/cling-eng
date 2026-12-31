@@ -44,7 +44,7 @@ speed, do that instead of `Shared`.
 | `unicode-segmentation`, `unicode-normalization`, `caseless` | words to letters: graphemes, NFKC, case folding | [tokenizers.md](tokenizers.md) |
 | `tiny_http` 0.12 | the server; only in `crates/cling` | without `ssl-*` features |
 | `lexopt` | arguments; only in `crates/cling` | or by hand |
-| for tests: `toml`, `loom` | private settings; `take` | |
+| for tests: `toml` | private settings | |
 
 Not wanted: `rayon`, `ndarray`, `tokio`, BLAS of any kind, `*-sys` crates. `libc` and the like come in through `memmap2`: declarations only, no C is compiled. **CI checks it**: `tools/check-no-c.sh` finds no `cc`, `cmake`, `bindgen`, `pkg-config` or `*-sys` in the tree, for x86-64 and ARM.
 `tokenizers` is out: 103 crates in the tree where ours takes 16 ([tokenizers.md](tokenizers.md)).
