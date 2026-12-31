@@ -1,0 +1,67 @@
+# The plan
+
+One step after the other, unless it says otherwise. **A step is finished when its test passes**, not when its code is written. Commit many times within a step. Tick the box and add a line on anything that turned out differently.
+
+Port first, improve later: until step 11 is done, do what the C engine does, in the same order. Its sources are the last word where these notes are unclear.
+
+- [ ] **0. Skeleton.** Workspace, both licence texts (holder: "the cling-eng authors"), `rust-toolchain`-free, CI, `tools/check-leaks.sh` with its hook and its test.
+  *Also settle the biggest unknown*: a throwaway program with `tokenizers` 1.x, built with Rust 1.85, that loads both tokenizer files and gives the same labels as Python for 20 words. If it can't, decide now ([tokenizers.md](tokenizers.md)).
+  **Done when** CI's commands pass here, the hook refuses a bad file, and there is no C in the tree.
+
+- [ ] **1. Golden data and private settings.** `private.example.toml`, the reader for it (tests only), and the export script in `context/priv/`, which runs the C engine's `oracle.so`. The C has a function to look at some stages (`hear_peek`); add more in `vendor/` as you need them.
+  First make sure that `oracle.so` still gives the texts and times that the normal build does, for all recordings and both models.
+  **Done when** a test reads all cases and prints how many, and no name.
+
+- [ ] **2. Kernels** ([kernels.md](kernels.md)). `plain`, `plain_avx`, `asm`; the choice at startup; the one test for all.
+  **Done when** all give equal bits, `--no-default-features` builds, and on the target the assembly is within 2% of 22.8 GMAC/s in the near caches.
+
+- [ ] **3. Maths, memory, team** ([threads.md](threads.md)). `exp`, SiLU, GELU, norms; big buffers; `Shared`; `take`.
+  **Done when** `exp` is within 3e-7 from -60 to 88, a million random steps with 1 to 20 threads lose and double nothing, a panic in a worker comes out as an error, and Miri is content.
+
+- [ ] **4. Products** ([products.md](products.md)). Tables proven, packing, `few`, then `many`.
+  **Done when** every shape is right, with equal bits for all kernels, all numbers of threads, and the C. **Speed: at least 97% of the C's `test_mul` for every shape, on the target.** Don't go on until it is: 72% of the time is here.
+
+- [ ] **5. Reading a model** ([model.md](model.md)). Config, header, both sets of names, bf16, batch norm folded in, packing with all threads.
+  **Done when** all four models (published and tuned, large and small) load in under 1.5 s from memory, and hostile files give errors.
+
+- [ ] **6. Spectrogram** ([frontend.md](frontend.md)). *Can be done alongside 2 to 5.*
+  **Done when** cuts and spectrograms equal the golden ones bit for bit.
+
+- [ ] **7. Encoder** ([encoder.md](encoder.md)). One chunk, then batches. Stage by stage: first convolutions, layer 0 (FF, attention, convolution, FF), all layers, bridge, keys and values.
+  **Done when** every stage equals the golden one, with chunks alone and in batches.
+
+- [ ] **8. Decoder** ([decoder.md](decoder.md)). First one chunk at a time, then side by side with refills, then stragglers.
+  **Done when** tokens are the same and probabilities within 1e-3 of golden (equal bits when the batches are the same).
+
+- [ ] **9. Text** ([tokenizers.md](tokenizers.md)). *Can be done alongside 2 to 8.*
+  **Done when** the public word list, all tokens, and all private texts and labels are right.
+
+- [ ] **10. Word times** ([word-times.md](word-times.md)). `spread` and `place` first, on made-up cases (*any time*); then the boundary head; then recordings of several chunks.
+  **Done when** all word times are the same to the hundredth.
+
+- [ ] **11. `Engine::hear`.** Batches, pools, stores, lots of up to an hour; errors; odd sound; the tiny made-up model in CI.
+  **Done when** the published models give the published results (goal 2) and the private recordings the C's (goal 3), alone and all together.
+
+- [ ] **12. Speed on the target** ([performance.md](performance.md)). Measure per part, against the C, in turns. Work on the part with the largest gap in *seconds*.
+  **Done when** both models are within 3% (goal 4). If assembly and `plain_avx` are within 2% of each other in the engine, tell the owner.
+
+- [ ] **13. Command** ([command-and-server.md](command-and-server.md)). WAV, raw samples, JSON, `info`, `bench` (a simple one will exist since step 4).
+  **Done when** its output for the published samples equals a file kept with the tests (made from public recordings, so it may be in git).
+
+- [ ] **14. Server.**
+  **Done when** 50 requests at once give the same as the command, limits and shutdown work, and nothing it logs has text in it.
+
+- [ ] **15. Ready to publish.** README with real numbers and a tested quick start, documentation of the public interface with an example that compiles, `cargo doc` without warnings, the leak check over the whole history, all of [goals.md](goals.md)'s list.
+  **Then stop and tell the owner.** The owner reads, and pushes.
+
+## Where it is likely to go wrong
+
+| Risk | What to do |
+|---|---|
+| `tokenizers` 1.x doesn't build with Rust 1.85 or gives other labels | step 0 finds out; the way out is in [tokenizers.md](tokenizers.md) |
+| The plain vector code isn't turned into AVX (closures, bounds checks, features not crossing a function) | look at the machine code for every slow part; fixed-size arrays; whole steps inside one AVX function |
+| Data races that show once a month | `Shared` with overlap checks in debug builds, Miri, loom, tests with 20 threads on 10 cores |
+| Equal bits can't be had somewhere | find the first stage that differs; compare the order of additions; write down what is allowed to differ, and why |
+| Word times off by 0.01 in a few cases | ties: see the rules in [word-times.md](word-times.md) |
+| Something private gets into the history | the hook; and if it does, the history is rewritten **before** anything is pushed. Tell the owner |
+| Endless tuning | the goal is within 3% of the C. After that: stop, write down ideas |
