@@ -3,7 +3,9 @@
 //! Nothing to use yet: `context/plan.md` in the repository says how far it is.
 #![deny(unsafe_op_in_unsafe_fn)]
 
+mod batch;
 mod config;
+mod encoder;
 mod error;
 mod frontend;
 mod kernel;

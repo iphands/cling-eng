@@ -139,7 +139,7 @@ fn hostile_settings_are_errors() {
         ("decoder_config", "num_key_value_heads", json!(4)),
         ("decoder_config", "num_key_value_heads", json!(12)),
         ("decoder_config", "eos_token_id", json!(64)),
-        ("alignment_head_config", "word_boundary_layer", json!(4)),
+        ("alignment_head_config", "word_boundary_layer", json!(3)),
         ("alignment_head_config", "word_boundary_dilations", json!([1, 2, 4])),
     ] {
         let mut c = good.clone();

@@ -25,7 +25,7 @@ pub struct Config {
     pub decoder: DecoderConfig,
     /// Letter pieces that the timing head tells apart.
     pub labels: usize,
-    /// The number of layers after which the letter head and the word boundary head listen.
+    /// The layers, counted from 0, after which the letter head and the word boundary head listen.
     pub label_layer: usize,
     pub boundary_layer: usize,
 }
@@ -139,12 +139,15 @@ impl Config {
         let d = &self.decoder;
         for (right, what) in [
             (self.width.is_multiple_of(32), "the encoder's width has to divide by 32"),
-            (self.heads * self.head == self.width && self.head.is_multiple_of(2), "the encoder's heads have to share its width evenly"),
+            (
+                self.heads * self.head == self.width && self.head.is_multiple_of(8),
+                "the encoder's heads have to share its width evenly, in steps of 8",
+            ),
             (d.head.is_multiple_of(8), "the size of a head in the decoder has to divide by 8"),
             (d.heads * d.head == d.width, "the decoder's heads have to share its width evenly"),
             (d.heads.is_multiple_of(d.key_heads), "the decoder's heads have to share the keys evenly"),
             (self.layers <= 1000 && d.layers <= 1000, "there are too many layers"),
-            (self.label_layer <= self.layers && self.boundary_layer <= self.layers, "the timing heads listen to a layer that isn't there"),
+            (self.label_layer < self.layers && self.boundary_layer < self.layers, "the timing heads listen to a layer that isn't there"),
             (d.start < d.tokens && d.end < d.tokens, "the first or the last token isn't in the vocabulary"),
         ] {
             if !right {
