@@ -6,7 +6,7 @@
 Cargo.toml              workspace, edition 2021, rust-version 1.85
 crates/cling-eng/       the library
 crates/cling/           the command and the server
-tools/                  check-leaks.sh, bench scripts
+tools/                  check-leaks.sh, install-hooks.sh, check-no-c.sh, bench scripts
 tests-data/             made-up test data only
 context/                these notes
 ```
@@ -40,13 +40,14 @@ speed, do that instead of `Shared`.
 |---|---|---|
 | `memmap2` | mapping the model; big zeroed buffers with advice about huge pages | 0.9, Rust only |
 | `serde`, `serde_json` | the header, `config.json`, output | |
-| `tokenizers` 1.x | [tokenizers.md](tokenizers.md) | without default features |
-| `unicode-normalization`, `caseless` | words to letters | |
+| `fancy-regex` | the regular expressions in the tokenizer files, which look behind | needs Rust 1.66 |
+| `unicode-segmentation`, `unicode-normalization`, `caseless` | words to letters: graphemes, NFKC, case folding | [tokenizers.md](tokenizers.md) |
 | `tiny_http` 0.12 | the server; only in `crates/cling` | without `ssl-*` features |
 | `lexopt` | arguments; only in `crates/cling` | or by hand |
 | for tests: `toml`, `loom` | private settings; `take` | |
 
-Not wanted: `rayon`, `ndarray`, `tokio`, BLAS of any kind, `*-sys` crates. `libc` and the like come in through `memmap2`: declarations only, no C is compiled. **Check it in CI**: `cargo tree -e build` must show no `cc`, `cmake`, `bindgen` or `pkg-config`.
+Not wanted: `rayon`, `ndarray`, `tokio`, BLAS of any kind, `*-sys` crates. `libc` and the like come in through `memmap2`: declarations only, no C is compiled. **CI checks it**: `tools/check-no-c.sh` finds no `cc`, `cmake`, `bindgen`, `pkg-config` or `*-sys` in the tree, for x86-64 and ARM.
+`tokenizers` is out: it needs a newer Rust.
 `safetensors` would work too, but reading the header with `serde_json` is some 80 lines and lets us check what we want to check.
 
 ## The interface

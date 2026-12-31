@@ -24,20 +24,21 @@ The alignment tokenizer's normalizer has regular expressions with look-behind an
 
 ## How
 
-Use the crate `tokenizers`, for both. As of writing, version **1.0.1** is out and was split up into `tk-encode`, `tk-serialize` and `tk-convert`. Looked up in the crates index:
+**By hand**, about 300 lines (decided in step 0 of the plan, after trying). The crate `tokenizers` is out:
 
+- 1.0.1 has no C in it, but **doesn't build with Rust 1.85**: `bitcannon`, which it always needs, asks for 1.89 (there is no older version of it), the `icu` crates for 1.88, and on 1.85.1 the build does fail.
 - 0.23.x compiles C and C++ by default (`onig`, `esaxx_fast`), and without them needs a feature meant for the web.
-- **1.0.x lists no C dependency.** Regular expressions are the feature `regex` (by way of `fancy-regex`), and it is **not** on by default. The alignment tokenizer needs it.
-- Neither states which Rust version it needs. Ours is 1.85 ([target-cpu.md](target-cpu.md)), so **try this first, before anything is built on it**.
 
-```toml
-tokenizers = { version = "1", default-features = false, features = ["serialize", "convert", "normalizers", "bpe", "regex"] }
-```
+What the two files need is little, and `Tokenizer` reads it from them, so nothing in it is only for English:
 
-These features are read off the index, not tried. Leave `parallelism` out: it brings `rayon`, and threads that compete with ours.
+- The normalizers `Sequence`, `Replace` (with a text or a regular expression), `Strip`, `Prepend` and `Precompiled`. Any other kind is an error when the model is opened.
+- Regular expressions: the crate `fancy-regex` takes the files' own as they are, look-behind and sets cut from sets too.
+- `Precompiled`: base64, a trie as a double array, and the replacements. 50 lines. The crate `spm_precompiled` can panic when the table is damaged. **It has a quirk that has to stay**: the text is taken by grapheme (`unicode-segmentation`);
+  one of under 6 bytes is looked up whole, and then the *shortest* entry it begins with replaces all of it. Longer ones, and those that aren't found, go character by character.
+- BPE: the characters (or their bytes, `<0xE2>`, when a character isn't a piece), then always the earliest merge, and of equal ones the leftmost. `<unk>` in a text is found before anything else is done.
 
-**If that doesn't work out**: decoding is 40 lines by hand. Encoding for the letters is BPE over the pieces of single, short words, about 100 lines. The normalizers for *English* could be written out, but the
-`Precompiled` table has to be read properly (crate `spm_precompiled`, Rust only). Then say in the README that other languages aren't timed correctly.
+Tried on 1.85.1 and compared with Python's `tokenizers` 0.23.3 on 281,000 cases: every character in two surroundings, 60,000 random texts, every token by itself, 10,000 runs of tokens. All the same, but for the labels of words with a character
+that Python's own Unicode tables don't have yet (theirs are 15.0, used for NFKC and case folding; those of the crates are newer).
 
 NFKC: `unicode-normalization`. Case folding: `caseless` (`str::to_lowercase` isn't the same: `ß`). Both Rust only.
 
