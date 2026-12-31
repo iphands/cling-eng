@@ -5,6 +5,7 @@
 
 mod config;
 mod error;
+mod frontend;
 mod kernel;
 #[cfg(test)]
 mod made_up;
