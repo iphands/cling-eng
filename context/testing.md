@@ -73,11 +73,11 @@ It is made with the C engine, by a script in `priv/`, and stays wherever `privat
 
 `tools/check-leaks.sh`, run before every commit (as a git hook that `tools/install-hooks.sh` sets up) and over the whole history before the owner publishes:
 
-- no sound, weights or numpy files, by ending *and* by first bytes; nothing over 500 KB;
-- none of the words in the private word list, upper or lower case, in files, file names or commit messages. The list is itself private: without it the script does the rest and says that it had no list;
+- no sound, weights, numpy files or archives, by ending; **nothing that isn't plain UTF-8 text**, whatever it is called; nothing over 500 KB;
+- none of the words in the private word list, upper or lower case, in files, file names or commit messages. The list is itself private: without it the script does the rest and says that it had no list. The script says where it found a word, never which;
 - `context/priv`, `private.toml` and `vendor` aren't tracked.
 
-A test puts a bad file and a bad word in a temporary repository and expects the script to refuse both.
+`tools/test-check-leaks.sh` puts bad files and bad words in a temporary repository and expects the script to refuse each of them.
 
 Things that slip through easily: snapshots of test output; a panic message with a path; `debug` paths inside a program that is given to others (use `--remap-path-prefix`); a transcript in an issue or a commit message; the example settings.
 

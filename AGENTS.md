@@ -1,6 +1,6 @@
 # cling-eng: notes for agents
 
-A speech-to-text engine in pure Rust for Cohere's two Transcribe 2.0 models, tuned for one processor (Intel Xeon E5-2690 v2). **The design is written, the code isn't yet.**
+A speech-to-text engine in pure Rust for Cohere's two Transcribe 2.0 models, tuned for one processor (Intel Xeon E5-2690 v2). **The design is written; how far the code is, the boxes in `context/plan.md` say.**
 
 **Start here:** `context/README.md`, then `context/goals.md`, `context/architecture.md` and `context/plan.md`. Work through the plan in order. If `context/priv/README.md` exists, read it before touching any test data or other machine.
 
@@ -25,7 +25,7 @@ A speech-to-text engine in pure Rust for Cohere's two Transcribe 2.0 models, tun
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test && cargo test --no-default-features
-tools/check-leaks.sh          # from step 0 of the plan on; until then search by hand for the words in context/priv/words.txt
+tools/check-leaks.sh          # tools/install-hooks.sh once per clone, and git runs it on every commit
 ```
 
 With models and private settings at hand, before finishing a step: `cargo test --release -- --ignored`
