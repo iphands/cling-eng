@@ -26,8 +26,13 @@ sizes that meet the conditions below, so that tests can use a tiny made-up model
 ## The file
 
 `model.safetensors`: 8 bytes with the length of the header (little-endian), the header (JSON), the data. Tensors are `BF16` (the upper half of an `f32`), apart from
-`num_batches_tracked` (`I64`), which isn't used. **Nothing guarantees that tensor data is aligned to 2 bytes**: read it with unaligned loads or from bytes.
+`num_batches_tracked` (`I64`), which isn't used. **Nothing guarantees that tensor data is aligned to 2 bytes**: read it as bytes (`Bf16` is `[u8; 2]`).
 Treat the file as hostile: check every offset, length and shape before using it.
+
+**Read it, don't map it.** Each thread reads the rows that it packs next, some 100 KB at a time, into a buffer of its own. On the target, with the file in memory, the large model loads in 1.0 to 1.4 s and the small one in 0.2 s. Mapped it took 1.5 to 1.7 s and 0.35 s, for all
+the page faults; it needed `unsafe`, and a file cut short by somebody else meanwhile would have stopped the program.
+
+The letter head stays as it is in the file, a row per label: only the few labels of a recording are ever read, and its 14,965 rows don't divide by 4.
 
 ### Names
 

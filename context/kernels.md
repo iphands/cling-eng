@@ -122,6 +122,8 @@ kernel.run(#[inline(always)] || for (y, x) in y.iter_mut().zip(x) { *y = (F8(*x)
 - take 8 numbers out *by value*, work on those, put them back. `a[i] += b[i] * b[i]` on two slices came out one number at a time, since inside a closure the compiler can't tell that they don't overlap;
 - no `if` around single lanes: `exp`'s limit is a mask of bits, and `2^n` is made by adding 1.5 * 2^23 to `n` and shifting the bits, which needs no conversion to whole numbers.
 
+- **for sums that just go number by number, no `F8`**: a flat loop, `for (to, a) in to.iter_mut().zip(x) { *to = a * s }`. From sums of 2 or 4 blocks written with `F8`, the compiler put four groups of eight side by side, took them apart and shuffled them back. Right, but the sums of `x` took twice as long, and small products got only 80 to 88% of the C's speed. `F8` is for work with many steps per number, like `exp`.
+
 More things to watch:
 
 - a function marked with a feature can't be inlined into one without it: the border has to be around big pieces of work;

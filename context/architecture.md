@@ -16,8 +16,10 @@ context/                these notes
 | Module | What | `unsafe`? |
 |---|---|---|
 | `lib` | the public interface | no |
-| `config` | sizes, from `config.json` and the tensors | no |
-| `weights` | safetensors: header, checks, names | only the call that maps the file |
+| `error` | `Error` | no |
+| `config` | sizes, from `config.json`, and what has to be as it is built in | no |
+| `weights` | safetensors: header, checks, names, reading parts of it | no |
+| `model` | all weights, checked and packed, by what they are for | through `Shared` |
 | `memory` | big aligned buffers, `Shared` | **yes** |
 | `team` | threads and `take` | **yes** |
 | `kernel::plain` | the kernel in plain Rust | no |
@@ -38,8 +40,8 @@ speed, do that instead of `Shared`.
 
 | Crate | For | Notes |
 |---|---|---|
-| `memmap2` | mapping the model; big zeroed buffers with advice about huge pages | 0.9, Rust only |
-| `serde`, `serde_json` | the header, `config.json`, output | |
+| `memmap2` | big zeroed buffers with advice about huge pages | 0.9, Rust only |
+| `serde_json` | the header, `config.json`, output | |
 | `fancy-regex` | the regular expressions in the tokenizer files, which look behind | |
 | `unicode-segmentation`, `unicode-normalization`, `caseless` | words to letters: graphemes, NFKC, case folding | [tokenizers.md](tokenizers.md) |
 | `tiny_http` 0.12 | the server; only in `crates/cling` | without `ssl-*` features |

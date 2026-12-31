@@ -23,11 +23,13 @@ Port first, improve later: until step 11 is done, do what the C engine does, in 
   **Done when** `exp` is within 3e-7 from -60 to 88, a million random steps with 1 to 20 threads lose and double nothing, a panic in a worker comes out as an error, and Miri is content.
   *Turned out*: `exp` is within 1.3e-7 from -60 to 88. Miri is content, for the team with 32 different orders of events (`-Zmiri-many-seeds`); it needs a nightly Rust, installed beside the usual one. No `loom` ([threads.md](threads.md)).
 
-- [ ] **4. Products** ([products.md](products.md)). Tables proven, packing, `few`, then `many`.
+- [x] **4. Products** ([products.md](products.md)). Tables proven, packing, `few`, then `many`.
   **Done when** every shape is right, with equal bits for all kernels, all numbers of threads, and the C. **Speed: at least 97% of the C's `test_mul` for every shape, on the target.** Don't go on until it is: 72% of the time is here.
+  *Turned out*: at least 98.1%, and just as fast with the kernel in plain Rust ([products.md](products.md)). Sums written with `F8` were slow; flat loops aren't ([kernels.md](kernels.md)).
 
-- [ ] **5. Reading a model** ([model.md](model.md)). Config, header, both sets of names, bf16, batch norm folded in, packing with all threads.
+- [x] **5. Reading a model** ([model.md](model.md)). Config, header, both sets of names, bf16, batch norm folded in, packing with all threads.
   **Done when** all four models (published and tuned, large and small) load in under 1.5 s from memory, and hostile files give errors.
+  *Turned out*: 1.0 to 1.4 s and 0.2 s, by reading the file instead of mapping it ([model.md](model.md)). `made_up` writes the tiny model for tests.
 
 - [ ] **6. Spectrogram** ([frontend.md](frontend.md)). *Can be done alongside 2 to 5.*
   **Done when** cuts and spectrograms equal the golden ones bit for bit.

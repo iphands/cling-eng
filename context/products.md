@@ -9,7 +9,7 @@
 
 ## Weights
 
-Copied once, at load, into the order they are used in; still bf16, so as big as the file (4.3 GB and 0.9 GB, ready in 0.8 s and 0.25 s with all threads). Reading them from the mapped file instead cost 3% to 6%: they came in bits of 200 bytes, each
+Copied once, at load, into the order they are used in; still bf16, so as big as the file (4.3 GB and 0.9 GB). In the C engine, using them straight from the mapped file cost 3% to 6%: they came in bits of 200 bytes, each
 from another page.
 
 ```
@@ -19,8 +19,7 @@ pack[quarter of the outputs (4)][quarter of the inputs (4)][block of about 104 i
 The blocks of inputs keep a panel of `x` in the first cache. For `kq = inputs / 4`: `blocks = max(1, (kq + 52) / 104)`, and block `b` begins at `(kq / 8 * b / blocks) * 8` (whole divisions). When a quarter of the outputs doesn't
 divide by 3, its last group has 1 or 2.
 
-After packing, the mapped file is only needed for two things: single rows of the token table (what a token goes in as) and single rows of the letter head. **Copy those two and let go of the file.** The C engine keeps it mapped, which makes it look twice as big in
-memory.
+After packing the file isn't needed any more. What a token goes in as is a row of the token table: `Weights::row` gathers it from the packed weights. The letter head isn't a product and is kept in plain rows. (The C engine keeps the file mapped, which makes it look twice as big in memory.)
 
 Which products there are (outputs ← inputs; `D` 1280 or 768, `F = 3 D`):
 `D ← 4096` · `F ← D` ×4 per layer · `D ← F` ×2 · `3 D ← D` · `D ← D` ×2 · `2 D ← D` · `256 ← D` · `1024 ← D` · in the decoder `2048 ← 1024` ×2 · `1024 ← 1024` ×3 · `6144 ← 1024` · `1024 ← 3072` · `16384 ← 1024`
@@ -72,9 +71,16 @@ The order in which things are added to `y` doesn't depend on who does it, so nei
 
 36 rows of weights at a time are widened to `f32` (with a panel of `x` they fill the first cache), then used for all panels. With at most 8 or 16 lanes in the last panel, the narrow kernels.
 
+## Speed
+
+Measured on the target, 10 threads, 80 panels, in turns with the C's `test_mul`, best of two rounds: 98.1 to 100.7% of the C for all 18 shapes (mean speeds: 96.3 to 103.0%), from 109 GMAC/s for 64 x 256 to 260 for 1024 x 1280. With the kernel in plain Rust for AVX: 97.3 to 101.2%, so in whole products the assembly gains nothing that can be measured.
+
+By hand: `cargo test --release -- --ignored speed_products`, with `CLING_KERNEL=plain-avx` for another kernel and `CLING_SHAPE=256x1280` for one shape.
+
 ## Checks
 
 - Against plain sums in `f64`, for every shape above and some odd ones: error under 1e-5.
 - The same bits with every kernel, with any number of threads, and as the C engine (`vendor/`, `src/mul.c`) on the same numbers.
 - `x` and `y` with room between the panels (`xs`, `ys`): what lies in between stays as it was.
 - Weights not aligned; one panel; exactly 4; 5 to 7; 80.
+- Miri, with small shapes.
