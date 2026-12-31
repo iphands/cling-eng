@@ -1,0 +1,5 @@
+# One multiplication, rounded, then one addition, rounded: every kernel has to give the same bits. See context/kernels.md.
+disallowed-methods = [
+    { path = "f32::mul_add", reason = "rounds once instead of twice: other bits than the kernels" },
+    { path = "f64::mul_add", reason = "rounds once instead of twice: other bits than the kernels" },
+]
