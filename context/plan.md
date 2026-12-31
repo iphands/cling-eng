@@ -4,9 +4,10 @@ One step after the other, unless it says otherwise. **A step is finished when it
 
 Port first, improve later: until step 11 is done, do what the C engine does, in the same order. Its sources are the last word where these notes are unclear.
 
-- [ ] **0. Skeleton.** Workspace, both licence texts (holder: "the cling-eng authors"), `rust-toolchain`-free, CI, `tools/check-leaks.sh` with its hook and its test.
+- [x] **0. Skeleton.** Workspace, both licence texts (holder: "the cling-eng authors"), `rust-toolchain`-free, CI, `tools/check-leaks.sh` with its hook and its test.
   *Also settle the biggest unknown*: a throwaway program with `tokenizers` 1.x, built with Rust 1.85, that loads both tokenizer files and gives the same labels as Python for 20 words. If it can't, decide now ([tokenizers.md](tokenizers.md)).
   **Done when** CI's commands pass here, the hook refuses a bad file, and there is no C in the tree.
+  *Turned out*: `tokenizers` 1.0.1 doesn't build with Rust 1.85. Ours is written by hand and gives what Python's gives ([tokenizers.md](tokenizers.md)). Miri joins CI in step 3, when there is something for it to look at.
 
 - [ ] **1. Golden data and private settings.** `private.example.toml`, the reader for it (tests only), and the export script in `context/priv/`, which runs the C engine's `oracle.so`. The C has a function to look at some stages (`hear_peek`); add more in `vendor/` as you need them.
   First make sure that `oracle.so` still gives the texts and times that the normal build does, for all recordings and both models.
@@ -58,7 +59,6 @@ Port first, improve later: until step 11 is done, do what the C engine does, in 
 
 | Risk | What to do |
 |---|---|
-| `tokenizers` 1.x doesn't build with Rust 1.85 or gives other labels | step 0 finds out; the way out is in [tokenizers.md](tokenizers.md) |
 | The plain vector code isn't turned into AVX (closures, bounds checks, features not crossing a function) | look at the machine code for every slow part; fixed-size arrays; whole steps inside one AVX function |
 | Data races that show once a month | `Shared` with overlap checks in debug builds, Miri, loom, tests with 20 threads on 10 cores |
 | Equal bits can't be had somewhere | find the first stage that differs; compare the order of additions; write down what is allowed to differ, and why |
