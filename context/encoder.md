@@ -9,7 +9,7 @@ frames at a time with no shuffling.
 
 **Chunks lie end to end** in one long row of frames, without padding, and may begin and end in the middle of a panel. Only four steps care where a chunk begins: the first
 convolutions, the rotary places, attention, and the convolution over 9 frames. The products don't. A list of *pairs* (chunk, panel) says which panels each chunk has frames in; a panel with
-two chunks in it is in two pairs, and each pair writes only its own lanes (masked stores; in plain Rust, a loop from `a` to `b`).
+two chunks in it is in two pairs, and each pair writes only its own lanes (masked stores in C; in Rust a slice from `a` to `b` of each row, and the whole panel at once if all of it is the pair's).
 
 Lanes of the last panel that belong to nobody must hold numbers that do no harm (zeros at the start; no NaN, no infinity).
 
