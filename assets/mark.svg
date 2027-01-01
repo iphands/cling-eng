@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 329 329" width="329" height="329" role="img" aria-label="cling-eng">
+  <title>cling-eng</title>
+  <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="309" y2="0"><stop stop-color="#1A8CFF"/><stop offset="1" stop-color="#0062F5"/></linearGradient></defs>
+  <path transform="translate(10 72.5)" fill="url(#g)" d="M0 85.5a8.5 8.5 0 0 1 17 0v13a8.5 8.5 0 0 1 -17 0zM27 70.5a8.5 8.5 0 0 1 17 0v43a8.5 8.5 0 0 1 -17 0zM54 48.5a8.5 8.5 0 0 1 17 0v87a8.5 8.5 0 0 1 -17 0zM81 36.5a8.5 8.5 0 0 1 17 0v111a8.5 8.5 0 0 1 -17 0zM108 8.5a8.5 8.5 0 0 1 17 0v167a8.5 8.5 0 0 1 -17 0zM135 42.5a8.5 8.5 0 0 1 17 0v99a8.5 8.5 0 0 1 -17 0zM162 70.5a8.5 8.5 0 0 1 17 0v43a8.5 8.5 0 0 1 -17 0zM197.5 44.5h71a8.5 8.5 0 0 1 0 17h-71a8.5 8.5 0 0 1 0 -17zM197.5 70.5h103a8.5 8.5 0 0 1 0 17h-103a8.5 8.5 0 0 1 0 -17zM197.5 96.5h87a8.5 8.5 0 0 1 0 17h-87a8.5 8.5 0 0 1 0 -17zM197.5 122.5h43a8.5 8.5 0 0 1 0 17h-43a8.5 8.5 0 0 1 0 -17z"/>
+</svg>

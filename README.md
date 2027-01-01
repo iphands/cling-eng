@@ -1,4 +1,9 @@
-# cling-eng
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo-light.svg" alt="cling-eng" width="480">
+  </picture>
+</h1>
 
 Speech to text on an ordinary processor, in pure Rust. It runs Cohere's open [Transcribe 2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) (2B) and
 [Transcribe 2.0 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) (450M) models, and nothing else, as fast as it can.

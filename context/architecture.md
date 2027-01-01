@@ -7,6 +7,7 @@ Cargo.toml              workspace, edition 2021, rust-version 1.99
 crates/cling-eng/       the library
 crates/cling/           the command and the server
 tools/                  check-leaks.sh, install-hooks.sh, check-no-c.sh, bench scripts
+assets/                 the logo, as SVG
 tests-data/             made-up test data only
 context/                these notes
 ```
