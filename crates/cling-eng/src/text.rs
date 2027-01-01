@@ -1,7 +1,6 @@
 //! Tokens to text, and words to letters: as much of Hugging Face's `tokenizers` as the two files that come with a model need. See
 //! `context/tokenizers.md`.
 #![forbid(unsafe_code)]
-#![allow(dead_code)] // until there is a public interface
 
 use std::path::Path;
 

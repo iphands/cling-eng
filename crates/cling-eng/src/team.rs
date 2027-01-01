@@ -12,7 +12,6 @@
 //!
 //! What is written in a step can be read in the next one: whoever leaves a step has seen that all of its pieces were counted as done,
 //! and counting comes after the work (release and acquire).
-#![allow(dead_code)] // until the products are there
 
 use std::any::Any;
 use std::cell::UnsafeCell;
@@ -69,7 +68,6 @@ struct Stop;
 pub struct Worker<'a> {
     team: &'a Inner,
     scratch: &'a mut Buffer<f32>,
-    me: usize,
     /// The step it is in.
     at: usize,
     /// It has a piece of that step that isn't counted as done yet.
@@ -77,10 +75,6 @@ pub struct Worker<'a> {
 }
 
 impl Worker<'_> {
-    /// The number of this thread. 0 is the one that called `run`.
-    pub fn me(&self) -> usize {
-        self.me
-    }
     pub fn threads(&self) -> usize {
         self.team.threads
     }
@@ -149,11 +143,11 @@ impl Inner {
         self.turn.load(Relaxed) as u64 * self.steps.len() as u64 + at as u64 + 1
     }
 
-    /// Runs the program as thread `me`. Says how many steps it went through. Doesn't panic.
-    fn go(&self, me: usize, scratch: &mut Buffer<f32>) -> usize {
+    /// Runs the program as one of its threads. Says how many steps it went through. Doesn't panic.
+    fn go(&self, scratch: &mut Buffer<f32>) -> usize {
         // SAFETY: `run` has set it before `turn` changed, and changes it again only when everyone is out, see `Sync` above.
         let program = unsafe { (*self.program.get()).map(|p| &*p) }.expect("a program");
-        let mut w = Worker { team: self, scratch, me, at: 0, holding: false };
+        let mut w = Worker { team: self, scratch, at: 0, holding: false };
         if let Err(why) = catch_unwind(AssertUnwindSafe(|| program(&mut w))) {
             if !why.is::<Stop>() {
                 let mut first = self.why.lock().unwrap_or_else(|e| e.into_inner());
@@ -169,7 +163,7 @@ impl Inner {
     }
 
     /// The life of all threads but the first.
-    fn live(&self, me: usize, mut scratch: Buffer<f32>) {
+    fn live(&self, mut scratch: Buffer<f32>) {
         let mut seen = 0;
         loop {
             let mut spins = 0;
@@ -190,7 +184,7 @@ impl Inner {
             if self.quit.load(Acquire) {
                 return;
             }
-            self.go(me, &mut scratch);
+            self.go(&mut scratch);
         }
     }
 }
@@ -223,7 +217,7 @@ impl Team {
         for me in 1..threads {
             let (inner, scratch) = (team.inner.clone(), memory()?);
             // if this fails, dropping the team ends those that there are already
-            team.others.push(std::thread::Builder::new().name(format!("cling-{me}")).spawn(move || inner.live(me, scratch))?);
+            team.others.push(std::thread::Builder::new().name(format!("cling-{me}")).spawn(move || inner.live(scratch))?);
         }
         Ok(team)
     }
@@ -250,7 +244,7 @@ impl Team {
         unsafe { *t.program.get() = Some(program) };
         t.busy.store(t.threads, Relaxed);
         self.wake();
-        let mine = t.go(0, &mut self.scratch);
+        let mine = t.go(&mut self.scratch);
         let mut spins = 0;
         while t.busy.load(Acquire) > 0 {
             relax(&mut spins, 4000);
@@ -346,8 +340,9 @@ mod tests {
             let done = done.share();
             let sizes: Vec<usize> = (0..steps).scan(p as u64, |s, _| Some(random(s) % (MOST + 1))).collect();
             let sizes = &sizes;
+            let luck_of = std::sync::atomic::AtomicU64::new(0);
             team.run(&|w: &mut Worker| {
-                let mut luck = w.me() as u64 + p as u64;
+                let mut luck = luck_of.fetch_add(1, Relaxed) + p as u64; // another for each thread
                 for (s, &n) in sizes.iter().enumerate() {
                     // every step adds 1 to its own places, and checks those of the one before
                     let (now, was) = (s % 2 * MOST, (1 - s % 2) * MOST);

@@ -3,7 +3,6 @@
 //! Frames lie in panels of 24: `x[panel][input][24]` and `y[panel][output][24]`. What one product writes is what the next one reads, and
 //! nothing is ever rearranged. Whole groups of 4 panels go through two levels of Strassen, 49 products of quarter-size blocks in place of
 //! 64 (`many`); what is left over goes the plain way (`few`). See `context/products.md`.
-#![allow(dead_code)] // until the encoder is there
 
 use crate::kernel::{Kernel, FR};
 use crate::maths::F8;
@@ -272,7 +271,6 @@ fn sum_weights(to: &mut [f32], w: &[&[u16]; 4], n: usize, s: &[f32; 4]) {
 
 /// How `many` shares out the work, which follows from the sizes and the number of threads.
 struct Shares {
-    groups: usize,
     /// Slices of a quarter of the outputs. A task is one of these for one group.
     slices: usize,
     /// Parts in which the weights of a product are made, and the outputs in each.
@@ -288,7 +286,7 @@ impl Shares {
             slices += 1;
         }
         let parts = nq.div_ceil(48).min(16);
-        Shares { groups, slices, parts, each: (nq / parts + 3) / 3 * 3 }
+        Shares { slices, parts, each: (nq / parts + 3) / 3 * 3 }
     }
     fn slice(&self, nq: usize, e: usize) -> (usize, usize) {
         let at = |e| nq / 3 * e / self.slices * 3;

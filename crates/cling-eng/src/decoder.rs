@@ -3,7 +3,6 @@
 //!
 //! A step works on *lanes*, which lie in panels as the frames do in the encoder: one for each chunk that is writing, and six for one that
 //! begins, for the fixed tokens before any text. The order of all operations is that of the C engine, so the bits are too.
-#![allow(dead_code)] // until the engine is there
 
 use std::collections::VecDeque;
 use std::ops::Range;

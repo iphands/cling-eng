@@ -1,6 +1,5 @@
 //! From sound to what the encoder sees: cutting up, a trace of noise, and a spectrogram of 128 bands. See `context/frontend.md`.
 #![forbid(unsafe_code)]
-#![allow(dead_code)] // until the engine is there
 
 use std::f64::consts::PI;
 use std::ops::Range;

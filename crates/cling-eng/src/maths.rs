@@ -5,7 +5,6 @@
 //!
 //! No tiny numbers come out of here, which the processor would need 150 cycles for each: `exp` gives 0 below -60.
 #![forbid(unsafe_code)]
-#![allow(dead_code)] // until the encoder is there
 
 use std::ops::{Add, Div, Mul, Neg, Sub};
 

@@ -5,7 +5,6 @@
 //! ```
 //!
 //! `plain` says what is right; the assembly gives the same bits, only sooner. The reasons are in `context/kernels.md`.
-#![allow(dead_code)] // until the products are there
 
 mod plain;
 #[cfg(test)]

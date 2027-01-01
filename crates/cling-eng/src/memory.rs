@@ -1,5 +1,4 @@
 //! Big buffers, and sharing one between threads that write to different parts of it.
-#![allow(dead_code)] // until the engine is there
 
 use std::marker::PhantomData;
 use std::ops::{Deref, DerefMut, Range};
@@ -150,10 +149,6 @@ unsafe impl<T: Number> Send for Shared<'_, T> {}
 unsafe impl<T: Number> Sync for Shared<'_, T> {}
 
 impl<'a, T: Number> Shared<'a, T> {
-    pub fn len(&self) -> usize {
-        self.len
-    }
-
     #[inline]
     fn check(&self, r: &Range<usize>) {
         assert!(r.start <= r.end && r.end <= self.len, "{r:?} of {}", self.len);

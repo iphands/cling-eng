@@ -12,6 +12,7 @@ pub enum Error {
     Audio(String),
     /// There isn't enough memory.
     Memory,
+    /// What the system said when a file couldn't be read, threads couldn't be started, or this processor lacks what was asked for.
     Io(std::io::Error),
     /// A mistake in this library.
     Internal(String),

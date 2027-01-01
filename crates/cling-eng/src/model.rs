@@ -1,5 +1,4 @@
 //! A model, ready to use: every weight checked, and those of the big products in the order in which they are used.
-#![allow(dead_code)] // until the encoder is there
 
 use std::path::Path;
 use std::sync::Mutex;

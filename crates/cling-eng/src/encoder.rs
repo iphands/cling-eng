@@ -5,7 +5,6 @@
 //! end in the middle of a panel. Where that matters, the work goes by *pairs*, a chunk and a panel, and each writes only its own lanes.
 //!
 //! The order of all operations is that of the C engine, so the bits are too.
-#![allow(dead_code)] // until the engine is there
 
 use std::ops::Range;
 

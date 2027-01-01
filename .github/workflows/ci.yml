@@ -34,6 +34,7 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo clippy --locked --all-targets --no-default-features -- -D warnings
+      - run: RUSTDOCFLAGS='-D warnings' cargo doc --locked --no-deps
 
   other-processors:
     runs-on: ubuntu-latest

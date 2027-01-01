@@ -1,6 +1,5 @@
 //! Sharing chunks out into batches.
 #![forbid(unsafe_code)]
-#![allow(dead_code)] // until the engine is there
 
 use crate::encoder::MOST_CHUNKS;
 use crate::frontend::MOST_FRAMES;

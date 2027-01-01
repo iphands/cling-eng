@@ -35,6 +35,7 @@ pub struct Options {
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct Heard {
+    /// What was said.
     pub text: String,
     /// How likely the least certain token was, 0 to 1. 1 if nothing was said.
     pub certainty: f32,
@@ -47,8 +48,11 @@ pub struct Heard {
 /// A word, and when it was said, in hundredths of a second from the start of the recording.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Word {
+    /// As it is in the text, with its punctuation.
     pub text: String,
+    /// When it begins.
     pub start: u32,
+    /// When it is over.
     pub end: u32,
 }
 
@@ -58,7 +62,9 @@ pub struct Word {
 pub struct Info {
     /// `small` for Transcribe 2.0 Nano, `large` for Transcribe 2.0, or else the size of its encoder.
     pub model: String,
+    /// Which inner loop it uses: `asm`, `plain-avx` or `plain`.
     pub kernel: &'static str,
+    /// How many threads it works with.
     pub threads: usize,
     /// Bytes that the weights take.
     pub weights: usize,
@@ -114,6 +120,7 @@ impl Engine {
         Ok(heard)
     }
 
+    /// What this engine is made of.
     pub fn info(&self) -> Info {
         let c = &self.core.model.config;
         Info {
@@ -123,7 +130,7 @@ impl Engine {
                 (width, layers) => format!("{layers} layers of {width}"),
             },
             kernel: self.core.kernel.name(),
-            threads: self.core.threads,
+            threads: self.core.team.threads(),
             weights: self.core.model.size(),
         }
     }
@@ -205,14 +212,19 @@ struct ChunkHeard {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct Spent {
+    /// From samples to spectrograms.
     pub spectrograms: f64,
+    /// From spectrograms to frames: most of the work.
     pub encoder: f64,
+    /// From frames to tokens.
     pub decoder: f64,
     /// Marks for starts and ends, letters, and word times.
     pub words: f64,
     /// Steps that the decoder took, and how many lanes and panels those had together.
     pub steps: usize,
+    /// Tokens that went in, those before the text too.
     pub lanes: usize,
+    /// Panels of 24 lanes, full or not.
     pub panels: usize,
 }
 
@@ -223,7 +235,6 @@ pub fn kernel(choice: KernelChoice) -> Result<Kernel, Error> {
 struct Core {
     pub model: Model,
     pub kernel: Kernel,
-    pub threads: usize,
     pub team: Team,
     frontend: Frontend,
     encoder: Encoder,
@@ -245,7 +256,6 @@ impl Core {
         let scratch = encoder::scratch(c).max(decoder::scratch(c)).max(boundary::SCRATCH);
         Ok(Core {
             kernel,
-            threads,
             team: Team::new(threads, scratch, encoder::steps(c).max(decoder::steps(c))).map_err(Error::Io)?,
             frontend: Frontend::new(),
             encoder: Encoder::new(c, panels).ok_or(Error::Memory)?,
