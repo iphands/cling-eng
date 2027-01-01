@@ -21,7 +21,7 @@ Each document has a list of checks for its part. Beyond those:
   all three would be good.
 - **Odd sound**: nothing, 1 sample, 319, 320, 1,281; silence; noise; clipped; exactly 35 s and one sample more; 5 minutes; NaN.
 
-`[profile.dev]` has `opt-level = 1`: all checks are still in, and the tests take 3 s in place of a minute.
+`[profile.dev]` has `opt-level = 2`: all checks are still in, and the tests take 15 s in place of minutes.
 
 ### 2. Published models
 
