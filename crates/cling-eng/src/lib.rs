@@ -21,6 +21,7 @@ mod private;
 mod product;
 mod team;
 mod text;
+pub mod wav;
 mod weights;
 
 pub use error::Error;
