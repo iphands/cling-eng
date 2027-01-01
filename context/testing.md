@@ -90,5 +90,5 @@ Things that slip through easily: snapshots of test output; a panic message with 
 
 ## In CI
 
-Format, clippy with warnings as errors, tests with and without `asm` in debug and release, `cargo check --target aarch64-unknown-linux-gnu --no-default-features`, Rust 1.99 and the newest, Miri on `team`, `memory` and `product` with small sizes, no C in the tree, the leak check without its list.
+Format, clippy with warnings as errors, tests with and without `asm` in debug and release, `cargo check --target aarch64-unknown-linux-gnu --no-default-features`, Rust 1.99 and the newest, Miri on `team`, `memory`, `maths` and `product` with small sizes (with `RUSTFLAGS="-D warnings"`, and it compiles the crate only when it runs the tests, so `--no-run` shows nothing), no C in the tree, the leak check without its list.
 CI machines have AVX2, so the assembly runs there too.

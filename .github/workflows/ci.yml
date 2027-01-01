@@ -48,13 +48,17 @@ jobs:
 
   miri:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tests: [team, memory maths, product]
     env:
       RUSTUP_TOOLCHAIN: nightly
       MIRIFLAGS: -Zmiri-disable-isolation
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install nightly --profile minimal --component miri,rust-src
-      - run: cargo miri test --locked -p cling-eng --lib --no-default-features -- team memory maths product --skip the_tables
+      - run: cargo miri test --locked -p cling-eng --lib --no-default-features -- ${{ matrix.tests }} --skip the_tables
 
   rules:
     runs-on: ubuntu-latest

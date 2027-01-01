@@ -24,6 +24,7 @@ pub enum Pages {
     Small,
 }
 
+#[cfg(not(miri))]
 const HUGE: usize = 2 << 20;
 
 /// Zeros to begin with, straight from the system, so what is never touched takes no memory. Begins on 2 MB.
