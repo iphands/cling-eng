@@ -20,3 +20,6 @@ cling-eng = { path = "../cling-eng", default-features = false }
 lexopt = "0.3"
 serde_json = "1"
 signal-hook = { version = "0.4", default-features = false, features = ["iterator"] }
+
+[dev-dependencies]
+toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }

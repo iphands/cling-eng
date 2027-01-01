@@ -29,6 +29,8 @@ Both models come with `tests/samples.json` and `tests/audio/`: two FLEURS record
 (`en_us-1671__row_000110.wav`, 10 s, 21 words, and `en_us-1852__row_000300.wav`, 26 s, 41 words), under `outputs.verbatim.transcript` and `.words`, are **the public test of this project**.
 The C engine gives **exactly** those transcripts and times with both models (checked, once it took the published names). So must this one.
 
+`engine::tests::published_samples` tests the library with them, and `crates/cling/tests/published.rs` the finished program, command and server, against the lines in `published-small.jsonl` and `published-large.jsonl` beside it.
+
 Download them, don't copy them into the repository: users can get them from the same place. FLEURS has a licence of its own (CC BY 4.0, as far as known; check before ever including any).
 
 ### 3. Private recordings

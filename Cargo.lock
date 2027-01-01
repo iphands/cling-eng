@@ -43,6 +43,7 @@ dependencies = [
  "lexopt",
  "serde_json",
  "signal-hook",
+ "toml",
 ]
 
 [[package]]
