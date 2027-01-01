@@ -69,7 +69,7 @@ Port first, improve later: until step 11 is done, do what the C engine does, in 
 
 - [x] **15. Ready to publish.** README with real numbers and a tested quick start, documentation of the public interface with an example that compiles, `cargo doc` without warnings, the leak check over the whole history, all of [goals.md](goals.md)'s list.
   **Then stop and tell the owner.** The owner reads, and pushes.
-  *Turned out*: all of it, but for two things: ARM is only checked by the compiler, and the README says OWNER where the address of this repository belongs, since the leak check doesn't let the name through.
+  *Turned out*: all of it, but ARM is only checked by the compiler.
 
 ## Where it is likely to go wrong
 

@@ -16,7 +16,7 @@ For Cohere's own English samples, both models give exactly the transcripts and w
 You need Rust 1.99 or newer, [Hugging Face's `hf`](https://huggingface.co/docs/huggingface_hub/guides/cli) for the download (or anything else that fetches the files), and for Nano about 1 GB of disk and 2 GB of memory (the large one: 5 and 6).
 
 ```sh
-git clone https://github.com/OWNER/cling-eng && cd cling-eng    # the address of this page
+git clone https://github.com/iphands/cling-eng && cd cling-eng
 cargo build --release
 hf download CohereLabs/cohere-transcribe-2.0-nano --local-dir nano
 target/release/cling transcribe --model nano nano/tests/audio/en_us-1671__row_000110.wav
@@ -59,7 +59,7 @@ Whatever is waiting is worked on together, so send as much as you have at the sa
 It isn't on crates.io. In your `Cargo.toml`:
 
 ```toml
-cling-eng = { git = "https://github.com/OWNER/cling-eng" }
+cling-eng = { git = "https://github.com/iphands/cling-eng" }
 ```
 
 ```rust
