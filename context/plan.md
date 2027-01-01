@@ -67,8 +67,9 @@ Port first, improve later: until step 11 is done, do what the C engine does, in 
   **Done when** 50 requests at once give the same as the command, limits and shutdown work, and nothing it logs has text in it.
   *Turned out*: all of that, with HTTP by hand ([command-and-server.md](command-and-server.md)).
 
-- [ ] **15. Ready to publish.** README with real numbers and a tested quick start, documentation of the public interface with an example that compiles, `cargo doc` without warnings, the leak check over the whole history, all of [goals.md](goals.md)'s list.
+- [x] **15. Ready to publish.** README with real numbers and a tested quick start, documentation of the public interface with an example that compiles, `cargo doc` without warnings, the leak check over the whole history, all of [goals.md](goals.md)'s list.
   **Then stop and tell the owner.** The owner reads, and pushes.
+  *Turned out*: all of it, but for two things: ARM is only checked by the compiler, and the README says OWNER where the address of this repository belongs, since the leak check doesn't let the name through.
 
 ## Where it is likely to go wrong
 

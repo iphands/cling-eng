@@ -262,6 +262,9 @@ fn few_lanes() {
 fn rows_come_back() {
     let mut team = Team::new(2, SCRATCH, 10).unwrap();
     for (n, k) in [(4, 32), (20, 96), (64, 256), (256, 640)] {
+        if cfg!(miri) && n > 20 {
+            continue; // minutes
+        }
         let c = Case::new(n, k, 1, 0, &mut team);
         let mut row = vec![0.0; k];
         for o in 0..n {
