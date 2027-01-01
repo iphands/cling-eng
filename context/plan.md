@@ -33,10 +33,11 @@ Port first, improve later: until step 11 is done, do what the C engine does, in 
 
 - [x] **6. Spectrogram** ([frontend.md](frontend.md)). *Can be done alongside 2 to 5.*
   **Done when** cuts and spectrograms equal the golden ones bit for bit.
-  *Turned out*: they do, on the machine where the golden data was made; on the target together with step 7.
+  *Turned out*: they do, on the target too.
 
-- [ ] **7. Encoder** ([encoder.md](encoder.md)). One chunk, then batches. Stage by stage: first convolutions, layer 0 (FF, attention, convolution, FF), all layers, bridge, keys and values.
+- [x] **7. Encoder** ([encoder.md](encoder.md)). One chunk, then batches. Stage by stage: first convolutions, layer 0 (FF, attention, convolution, FF), all layers, bridge, keys and values.
   **Done when** every stage equals the golden one, with chunks alone and in batches.
+  *Turned out*: all 836 stages, bit for bit, on two machines, each with golden data of its own.
 
 - [x] **8. Decoder** ([decoder.md](decoder.md)). First one chunk at a time, then side by side with refills, then stragglers.
   **Done when** tokens are the same and probabilities within 1e-3 of golden (equal bits when the batches are the same).
@@ -46,11 +47,13 @@ Port first, improve later: until step 11 is done, do what the C engine does, in 
   **Done when** the public word list, all tokens, and all private texts and labels are right.
   *Turned out*: they are.
 
-- [ ] **10. Word times** ([word-times.md](word-times.md)). `spread` and `place` first, on made-up cases (*any time*); then the boundary head; then recordings of several chunks.
+- [x] **10. Word times** ([word-times.md](word-times.md)). `spread` and `place` first, on made-up cases (*any time*); then the boundary head; then recordings of several chunks.
   **Done when** all word times are the same to the hundredth.
+  *Turned out*: they are, and so is the hash of 20,000 made-up calls.
 
-- [ ] **11. `Engine::hear`.** Batches, pools, stores, lots of up to an hour; errors; odd sound; the tiny made-up model in CI.
+- [x] **11. `Engine::hear`.** Batches, pools, stores, lots of up to an hour; errors; odd sound; the tiny made-up model in CI.
   **Done when** the published models give the published results (goal 2) and the private recordings the C's (goal 3), alone and all together.
+  *Turned out*: both do. A sound with huge numbers in it changed the text of others in the same batch, so those are refused now.
 
 - [ ] **12. Speed on the target** ([performance.md](performance.md)). Measure per part, against the C, in turns. Work on the part with the largest gap in *seconds*.
   **Done when** both models are within 3% (goal 4). If assembly and `plain_avx` are within 2% of each other in the engine, tell the owner.

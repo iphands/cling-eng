@@ -34,7 +34,7 @@ The best way through a chain of `2 L + 1` states (blank, label, blank, label, â€
 
 - From one frame to the next: stay, go one on, or go two on if that skips a blank between two *different* labels.
 - It needs at least `L + repeats` frames (`repeats`: equal labels in a row).
-- **Ties go the way torchaudio's code has them**: two on only if strictly better than both others; else one on only if strictly better than both others; else stay. At the end the last blank wins only if strictly better than the last label.
+- **Ties go the way torchaudio's code has them**: two on only if strictly better than both others; else one on only if strictly better than both others; else stay (also when one on and two on are equal and better, so with ties the way found isn't always the best). At the end the last blank wins only if strictly better than the last label.
 - Scores add up in `f64`.
 - The window of states that can still matter in each frame (`start`, `end`) is part of the algorithm. Copy it exactly.
 

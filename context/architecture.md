@@ -30,8 +30,11 @@ context/                these notes
 | `frontend` | cutting up, noise, spectrogram | no |
 | `encoder`, `decoder` | the model | through `Shared` |
 | `batch` | sharing chunks out into batches and pools | no |
-| `times::head`, `times::spread`, `times::place` | word times | no |
+| `boundary` | the network that marks where words start and end | no |
+| `times` | word times: `spread`, `place` | no |
 | `text` | tokenizers, words, labels | no |
+| `engine` | recordings in, text and words out | no |
+| `wav` | samples out of a WAV file | no |
 
 `#![deny(unsafe_op_in_unsafe_fn)]` everywhere, `#![forbid(unsafe_code)]` in every module marked "no" that allows it, and a `SAFETY:` comment on every block. If a step can be written with `chunks_mut` or `split_at_mut` without loss of
 speed, do that instead of `Shared`.
@@ -55,14 +58,14 @@ Not wanted: `rayon`, `ndarray`, `tokio`, BLAS of any kind, `*-sys` crates. `libc
 ## The interface
 
 ```rust
-pub struct Options { pub threads: Option<usize>, pub kernel: Option<KernelChoice> }
+pub struct Options { pub threads: Option<usize>, pub kernel: KernelChoice }
 
 pub struct Engine { /* … */ }
 impl Engine {
     pub fn open(folder: impl AsRef<Path>, options: Options) -> Result<Engine, Error>;
     /// Mono, 16 kHz, -1 to 1. Any lengths, any number. Results in the same order.
     pub fn hear(&mut self, recordings: &[&[f32]]) -> Result<Vec<Heard>, Error>;
-    pub fn info(&self) -> Info;                 // model, kernel, threads, memory
+    pub fn info(&self) -> Info;                 // model, kernel, threads, bytes of weights
     pub fn spent(&self) -> Spent;               // seconds in each part so far
 }
 
@@ -74,13 +77,15 @@ pub struct Heard {
 }
 pub struct Word { pub text: String, pub start: u32, pub end: u32 }   // hundredths of a second
 
+pub mod wav { pub fn read(file: &[u8]) -> Result<Vec<f32>, Error>; }   // one channel, 16 kHz, 16 bits or floats
+
 pub enum Error { Model(String), Audio(String), Memory, Io(std::io::Error), Internal(String) }
 ```
 
 - `hear` takes `&mut self`: one job at a time, which uses all threads. That is a fact about the engine, so let the type say it. `Engine` is `Send`.
-- One bad recording (NaN, infinity) gives an `Audio` error that says which one, before any work is done.
+- One bad recording (NaN, infinity, anything beyond a million) gives an `Audio` error that says which one, before any work is done. It has to: Strassen adds panels of different recordings, so a NaN in one would reach the others.
 - After an error the engine can be used again. **No panics** on any input: a panic inside becomes `Error::Internal`.
-- For tests there is a feature `peek`: a function that is called with each stage's name and numbers. It costs nothing when it is off.
+- The encoder takes a function that is called with each stage's name and numbers, for the golden tests. It is `None` otherwise, and not in the public interface.
 
 ## What happens in `hear`
 
@@ -88,8 +93,9 @@ pub enum Error { Model(String), Audio(String), Memory, Io(std::io::Error), Inter
 2. Cut into chunks. Chunks under 2 mel frames get an empty result.
 3. Sort, longest first. Fill a batch ([encoder.md](encoder.md)).
 4. Spectrograms, one chunk per thread. Encoder. Keys and values for the decoder go to a *store* of that batch.
-5. After 8 batches, or at the end: the boundary heads, one chunk per thread, then the decoder for all of them. Up to 24 stragglers are carried over.
-6. When all is written: text and word times per recording. This runs on one thread in C, mostly outside of any measurement. It is quick, but look at it: a recording per thread is easy.
+   Then the boundary heads, one chunk per thread, so that nothing else has to be kept for them.
+5. After 8 batches, or at the end: the decoder for all of them. Up to 24 stragglers are carried over.
+6. When all is written: text and word times per recording. One recording per thread; in C one thread does all.
 
 ## Memory
 

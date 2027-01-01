@@ -77,6 +77,18 @@ pub struct Labels {
 }
 
 impl Labels {
+    #[cfg(test)]
+    pub fn new(width: usize, weights: Vec<u16>, bias: Vec<f32>) -> Labels {
+        assert_eq!(weights.len(), width * bias.len());
+        Labels { width, weights, bias }
+    }
+    pub fn width(&self) -> usize {
+        self.width
+    }
+    /// The one for nothing, the last.
+    pub fn blank(&self) -> usize {
+        self.bias.len() - 1
+    }
     /// Weights of one label, bf16.
     pub fn row(&self, label: usize) -> &[u16] {
         &self.weights[label * self.width..][..self.width]

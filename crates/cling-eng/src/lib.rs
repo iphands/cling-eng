@@ -4,6 +4,7 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 
 mod batch;
+mod boundary;
 mod config;
 mod decoder;
 mod encoder;
@@ -21,7 +22,10 @@ mod private;
 mod product;
 mod team;
 mod text;
+mod times;
 pub mod wav;
 mod weights;
 
+pub use engine::{Engine, Heard, Info, Options, Spent, Word};
 pub use error::Error;
+pub use kernel::KernelChoice;

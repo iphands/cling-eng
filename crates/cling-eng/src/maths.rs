@@ -159,6 +159,43 @@ impl F8 {
     }
 }
 
+/// Numbers as they are, or as whole ones of 16 bits.
+pub trait Stored: Copy {
+    fn eight(x: &[Self; 8]) -> F8;
+}
+impl Stored for f32 {
+    #[inline(always)]
+    fn eight(x: &[f32; 8]) -> F8 {
+        F8(*x)
+    }
+}
+impl Stored for i16 {
+    #[inline(always)]
+    fn eight(x: &[i16; 8]) -> F8 {
+        let mut r = [0.0; 8];
+        for i in 0..8 {
+            r[i] = x[i] as f32;
+        }
+        F8(r)
+    }
+}
+
+/// The sum of products. With four partial sums, which are needed to keep the processor busy, and to have the bits of the C engine.
+#[inline(always)]
+pub fn dot<T: Stored>(a: &[[f32; 8]], b: &[[T; 8]]) -> f32 {
+    let mut s = [F8::ZERO; 4];
+    let ((a, a1), (b, b1)) = (a.as_chunks::<4>(), b.as_chunks::<4>());
+    for (a, b) in a.iter().zip(b) {
+        for j in 0..4 {
+            s[j] = s[j] + F8(a[j]) * T::eight(&b[j]);
+        }
+    }
+    for (s, (a, b)) in s.iter_mut().zip(a1.iter().zip(b1)) {
+        *s = *s + F8(*a) * T::eight(b);
+    }
+    ((s[0] + s[1]) + (s[2] + s[3])).sum()
+}
+
 /// bf16, which the models are stored in, is the upper half of an `f32`.
 #[inline(always)]
 pub fn widen(x: [u16; 8]) -> F8 {
