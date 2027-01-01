@@ -68,7 +68,10 @@ check_file() { # its contents' number in git, and its path
     fi
     git cat-file blob "$id" > "$tmp/file"
     # Sound, weights and archives have a zero or something that isn't UTF-8 in their first bytes. Nothing here needs to.
-    if ! iconv -f UTF-8 -t UTF-8 < "$tmp/file" > /dev/null 2>&1 || [ "$(tr -d '\000' < "$tmp/file" | wc -c)" != "$size" ]; then
+    # The logo's pictures are the exception: real PNGs, in their own folder.
+    if [[ $path == assets/png/*.png ]] && [ "$(head -c 8 "$tmp/file" | od -An -tx1 | tr -d ' \n')" = 89504e470d0a1a0a ]; then
+        :
+    elif ! iconv -f UTF-8 -t UTF-8 < "$tmp/file" > /dev/null 2>&1 || [ "$(tr -d '\000' < "$tmp/file" | wc -c)" != "$size" ]; then
         refuse "$name: not plain text"
     fi
     found=$(lines "$tmp/file")
