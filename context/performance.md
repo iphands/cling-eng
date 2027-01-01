@@ -62,4 +62,19 @@ Products by themselves reach about 235 GMAC/s on average in a loop and 215 to 22
 | kernels on one core, near caches | assembly 22.8 GMAC/s, plain Rust compiled for AVX 22.6, plain for any x86-64 9.3; see [kernels.md](kernels.md) |
 | `target-cpu=native` | plain Rust 18.8 instead of 22.6 |
 
+The whole engine, on 31 December 2026, in turns with the C engine on the same recordings, a process each, 10 threads. Steps, lanes, panels and words were the same in both every time.
+
+| times real time | Rust | C |
+|---|---|---|
+| large, 5 minutes of sound | 7.75, 7.73, 7.70 | 7.3, 7.4, 7.5 |
+| small, 5 minutes | 32.2, 32.1 | 31.2, 31.4 |
+| small, 21.5 minutes | 36.7, 36.8 | 35.6, 35.5 |
+| loading large, small | 0.97 s, 0.26 s | 0.82 s, 0.24 s |
+
+| | |
+|---|---|
+| the boundary heads for a whole pool at once | word times 0.92 s to 0.40 s for 5 minutes, small 30.7x to 32.1x. After each batch there were five long chunks for ten threads. C still needs only 0.33 s |
+| assembly against plain Rust compiled for AVX, in the engine | no difference: small 31.95, 32.35, 32.67 against 32.44, 32.42, 32.28; large 7.58 against 7.75, once each |
+| the encoder | 3% faster than C's for small, 5% for large, with products that are as fast as C's by themselves. Why isn't known; nobody has looked |
+
 Add to this list, with date and numbers, also what didn't help.

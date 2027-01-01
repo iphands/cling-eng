@@ -55,14 +55,17 @@ Port first, improve later: until step 11 is done, do what the C engine does, in 
   **Done when** the published models give the published results (goal 2) and the private recordings the C's (goal 3), alone and all together.
   *Turned out*: both do. A sound with huge numbers in it changed the text of others in the same batch, so those are refused now.
 
-- [ ] **12. Speed on the target** ([performance.md](performance.md)). Measure per part, against the C, in turns. Work on the part with the largest gap in *seconds*.
+- [x] **12. Speed on the target** ([performance.md](performance.md)). Measure per part, against the C, in turns. Work on the part with the largest gap in *seconds*.
   **Done when** both models are within 3% (goal 4). If assembly and `plain_avx` are within 2% of each other in the engine, tell the owner.
+  *Turned out*: both are faster than the C ([performance.md](performance.md)), and the two kernels are equally fast.
 
-- [ ] **13. Command** ([command-and-server.md](command-and-server.md)). WAV, raw samples, JSON, `info`, `bench` (a simple one will exist since step 4).
+- [x] **13. Command** ([command-and-server.md](command-and-server.md)). WAV, raw samples, JSON, `info`, `bench` (a simple one will exist since step 4).
   **Done when** its output for the published samples equals a file kept with the tests (made from public recordings, so it may be in git).
+  *Turned out*: it does, for both models: `crates/cling/tests/published.rs`.
 
-- [ ] **14. Server.**
+- [x] **14. Server.**
   **Done when** 50 requests at once give the same as the command, limits and shutdown work, and nothing it logs has text in it.
+  *Turned out*: all of that, with HTTP by hand ([command-and-server.md](command-and-server.md)).
 
 - [ ] **15. Ready to publish.** README with real numbers and a tested quick start, documentation of the public interface with an example that compiles, `cargo doc` without warnings, the leak check over the whole history, all of [goals.md](goals.md)'s list.
   **Then stop and tell the owner.** The owner reads, and pushes.
