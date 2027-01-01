@@ -93,8 +93,8 @@ pub enum Error { Model(String), Audio(String), Memory, Io(std::io::Error), Inter
 2. Cut into chunks. Chunks under 2 mel frames get an empty result.
 3. Sort, longest first. Fill a batch ([encoder.md](encoder.md)).
 4. Spectrograms, one chunk per thread. Encoder. Keys and values for the decoder go to a *store* of that batch.
-   Then the boundary heads, one chunk per thread, so that nothing else has to be kept for them.
-5. After 8 batches, or at the end: the decoder for all of them. Up to 24 stragglers are carried over.
+   The spectrograms are kept until the end of the pool.
+5. After 8 batches, or at the end: the boundary heads, one chunk per thread, then the decoder for all of them. Up to 24 stragglers are carried over.
 6. When all is written: text and word times per recording. One recording per thread; in C one thread does all.
 
 ## Memory

@@ -79,6 +79,8 @@ pub struct Decoder {
     sin: Buffer<f32>,
     best: Vec<AtomicU32>,
     chance: Vec<AtomicU32>,
+    /// Steps so far, and their lanes and panels.
+    pub counts: [usize; 3],
 }
 
 /// Rows in a panel of `h`.
@@ -121,6 +123,7 @@ impl Decoder {
             sin: new(d.head / 2)?,
             best: (0..LANES).map(|_| AtomicU32::new(0)).collect(),
             chance: (0..LANES).map(|_| AtomicU32::new(0)).collect(),
+            counts: [0; 3],
         })
     }
 
@@ -166,6 +169,7 @@ impl Decoder {
                 return Ok(());
             }
             self.step((model, kernel), team, heard, &lanes, outs)?;
+            self.counts = [self.counts[0] + 1, self.counts[1] + lanes.len(), self.counts[2] + lanes.len().div_ceil(FR)];
             for l in &lanes {
                 let Some(o) = l.out else { continue };
                 let s = self.slots[l.slot].as_mut().expect("a lane has a slot");

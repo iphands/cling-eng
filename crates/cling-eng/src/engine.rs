@@ -2,6 +2,7 @@
 //! `context/architecture.md`.
 #![forbid(unsafe_code)]
 
+use std::collections::VecDeque;
 use std::ops::Range;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
@@ -127,7 +128,7 @@ impl Engine {
         }
     }
 
-    /// Seconds in each part so far.
+    /// Seconds in each part, and steps, since this was opened.
     pub fn spent(&self) -> Spent {
         self.core.spent
     }
@@ -200,7 +201,7 @@ struct ChunkHeard {
     pub marks: Vec<f32>,
 }
 
-/// Seconds spent in each part.
+/// Seconds spent in each part, and how the decoder was used.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 #[non_exhaustive]
 pub struct Spent {
@@ -209,6 +210,14 @@ pub struct Spent {
     pub decoder: f64,
     /// Marks for starts and ends, letters, and word times.
     pub words: f64,
+    /// Steps that the decoder took, and how many lanes and panels those had together.
+    pub steps: usize,
+    pub lanes: usize,
+    pub panels: usize,
+}
+
+pub fn kernel(choice: KernelChoice) -> Result<Kernel, Error> {
+    Kernel::choose(choice).map_err(|e| Error::Io(std::io::Error::new(std::io::ErrorKind::Unsupported, e)))
 }
 
 struct Core {
@@ -229,7 +238,7 @@ struct Core {
 
 impl Core {
     pub fn open(folder: &Path, threads: Option<usize>, kernel: KernelChoice, panels: usize) -> Result<Core, Error> {
-        let kernel = Kernel::choose(kernel).map_err(|e| Error::Io(std::io::Error::new(std::io::ErrorKind::Unsupported, e)))?;
+        let kernel = self::kernel(kernel)?;
         let threads = threads.unwrap_or_else(cores).max(1);
         let model = Model::open(folder, &mut Team::new(threads, 0, 4).map_err(Error::Io)?)?;
         let c = &model.config;
@@ -283,15 +292,17 @@ impl Core {
         while !queue.is_empty() {
             let batch = queue.next(self.panels);
             let store = self.empty_store()?;
-            let marks = self.encode(chunks, &batch, store)?;
-            for (i, (&id, marks)) in batch.iter().zip(marks).enumerate() {
-                heard[id].marks = marks;
+            let spectrograms = self.encode(chunks, &batch, store)?;
+            for (i, (&id, spectrogram)) in batch.iter().zip(spectrograms).enumerate() {
                 heard[id].letters = self.stores[store].letters(i).to_vec();
-                jobs.push(Job { id, store, chunk: i, most: chunks[id].most });
+                jobs.push((Job { id, store, chunk: i, most: chunks[id].most }, spectrogram));
             }
             batches += 1;
             if batches == POOL || queue.is_empty() {
-                self.decode(std::mem::take(&mut jobs), !queue.is_empty(), &mut heard)?;
+                let mut jobs = std::mem::take(&mut jobs);
+                jobs.sort_by_key(|(j, _)| (std::cmp::Reverse(heard[j.id].frames), j.id));
+                self.mark(&jobs, &mut heard)?;
+                self.decode(jobs.into_iter().map(|(j, _)| j).collect(), !queue.is_empty(), &mut heard)?;
                 batches = 0;
             }
         }
@@ -310,7 +321,7 @@ impl Core {
         Ok(self.stores.len() - 1)
     }
 
-    /// Spectrograms, one chunk for each thread, all of them through the encoder, and the marks for the words, which are returned.
+    /// Spectrograms, which are returned, one chunk for each thread, and then all of them through the encoder.
     fn encode(&mut self, chunks: &[Chunk], batch: &[usize], store: usize) -> Result<Vec<Vec<f32>>, Error> {
         let start = Instant::now();
         let spectrograms: Vec<Mutex<Vec<f32>>> = batch.iter().map(|_| Mutex::default()).collect();
@@ -330,33 +341,42 @@ impl Core {
         let all: Vec<&[f32]> = spectrograms.iter().map(|m| &m[..]).collect();
         self.encoder.run((&self.model, self.kernel), &mut self.team, &all, &mut self.stores[store], None)?;
         self.users[store] = batch.len();
-        let end = Instant::now();
-        self.spent.encoder += (end - middle).as_secs_f64();
-        let marks: Vec<Mutex<Vec<f32>>> = batch.iter().map(|_| Mutex::default()).collect();
-        let (model, heard) = (&self.model, &self.stores[store]);
+        self.spent.encoder += middle.elapsed().as_secs_f64();
+        Ok(spectrograms)
+    }
+
+    /// Where words may start and end, one chunk for each thread. For a whole pool at once: in a single batch there can be fewer chunks than
+    /// threads.
+    fn mark(&mut self, jobs: &[(Job, Vec<f32>)], heard: &mut [ChunkHeard]) -> Result<(), Error> {
+        let start = Instant::now();
+        let marks: Vec<Mutex<Vec<f32>>> = jobs.iter().map(|_| Mutex::default()).collect();
         self.team
             .run(&|w| {
-                while let Some(i) = w.take(batch.len()) {
-                    let mut out = vec![0.0; all[i].len() / BANDS * 2];
-                    boundary::marks(self.kernel, &model.boundary, all[i], heard.boundary(i), &mut out, w.scratch());
+                while let Some(i) = w.take(jobs.len()) {
+                    let (job, spectrogram) = &jobs[i];
+                    let mut out = vec![0.0; spectrogram.len() / BANDS * 2];
+                    let kept = self.stores[job.store].boundary(job.chunk);
+                    boundary::marks(self.kernel, &self.model.boundary, spectrogram, kept, &mut out, w.scratch());
                     *marks[i].lock().unwrap() = out;
                 }
             })
             .map_err(Error::Internal)?;
-        self.spent.words += end.elapsed().as_secs_f64();
-        Ok(marks.into_iter().map(|m| m.into_inner().unwrap()).collect())
+        for ((job, _), marks) in jobs.iter().zip(marks) {
+            heard[job.id].marks = marks.into_inner().unwrap();
+        }
+        self.spent.words += start.elapsed().as_secs_f64();
+        Ok(())
     }
 
-    fn decode(&mut self, mut jobs: Vec<Job>, more: bool, heard: &mut [ChunkHeard]) -> Result<(), Error> {
+    fn decode(&mut self, jobs: VecDeque<Job>, more: bool, heard: &mut [ChunkHeard]) -> Result<(), Error> {
         let start = Instant::now();
-        jobs.sort_by_key(|j| (std::cmp::Reverse(heard[j.id].frames), j.id));
         let model = (&self.model, self.kernel);
         let users = &mut self.users;
         let mut done = |job: Job, written| {
             heard[job.id].written = written;
             users[job.store] -= 1;
         };
-        self.decoder.run(model, &mut self.team, &self.stores, jobs.into(), more, &mut done)?;
+        self.decoder.run(model, &mut self.team, &self.stores, jobs, more, &mut done)?;
         // stragglers that are in the way of the next lot
         let empty = STORES - self.users.iter().filter(|&&n| n > 0).count();
         if more && empty < POOL {
@@ -367,6 +387,7 @@ impl Core {
             })?;
         }
         self.spent.decoder += start.elapsed().as_secs_f64();
+        [self.spent.steps, self.spent.lanes, self.spent.panels] = self.decoder.counts;
         Ok(())
     }
 }

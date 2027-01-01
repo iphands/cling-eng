@@ -29,3 +29,9 @@ mod weights;
 pub use engine::{Engine, Heard, Info, Options, Spent, Word};
 pub use error::Error;
 pub use kernel::KernelChoice;
+pub use team::cores;
+
+/// The name of the kernel that a choice comes to on this processor and in this build: `asm`, `plain-avx` or `plain`.
+pub fn kernel_name(choice: KernelChoice) -> Result<&'static str, Error> {
+    engine::kernel(choice).map(|k| k.name())
+}
