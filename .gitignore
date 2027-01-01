@@ -17,6 +17,3 @@
 *.npz
 *.npy
 *.safetensors
-
-# pictures made from assets/*.svg
-/assets/png/

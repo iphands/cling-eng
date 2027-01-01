@@ -12,8 +12,14 @@ Sound goes in on the left and comes out as lines of text.
 
 Blue `#1A8CFF` to `#0062F5`, ink `#0B1B3A`, and `#F2F6FC` on dark. The letters are outlines (Noto Sans ExtraBold Italic), so no font is needed.
 
-The leak check lets only text into this repository, so no PNGs. Where one is needed, such as for link previews:
+`png/` has the same as PNGs, for where SVG doesn't work, such as link previews. The leak check allows PNGs only there. After a change, make them again:
 
 ```sh
-mkdir -p assets/png && rsvg-convert -w 1280 assets/social.svg -o assets/png/social.png
+cd assets
+for f in logo-light logo-dark; do rsvg-convert -w 1200 $f.svg -o png/$f.png; done
+for f in logo-stacked-light logo-stacked-dark; do rsvg-convert -w 1000 $f.svg -o png/$f.png; done
+for f in mark icon; do rsvg-convert -w 512 $f.svg -o png/$f.png; done
+rsvg-convert -w 1280 social.svg -o png/social.png
+rsvg-convert -w 180 icon.svg -o png/apple-touch-icon.png
+rsvg-convert -w 32 icon.svg -o png/favicon-32.png
 ```
