@@ -10,7 +10,10 @@ cd "$tmp/repo"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.org GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.org
 git init -q -b main
-printf 'xylophone\n\nZebra Crossing\n' > "$tmp/words"
+public=$(sed -n 's/^public=\([^ ]*\).*/\1/p' "$here/check-leaks.sh") # the one address that may be written
+owner=${public#*/}
+owner=${owner%/*}
+printf 'xylophone\n\nZebra Crossing\n%s\n' "$owner" > "$tmp/words"
 export CLING_WORDS=$tmp/words
 mkdir tools
 cp "$here/check-leaks.sh" "$here/install-hooks.sh" tools/
@@ -42,6 +45,10 @@ expect yes "clean files" tools/check-leaks.sh
 one yes notes.md 'Grüße, ▁ and 5 xylo phones\n'
 one no notes.md 'line\nplayed the XyloPhone\n'
 one no notes.md 'at the zebra crossing\n'
+one yes notes.md "git clone https://$public && cd x\n'https://$public'\nhttps://$public"
+one no notes.md "https://$public by $owner\n"
+one no notes.md "https://github.com/$owner/another\n"
+one no notes.md "https://$public-more\n"
 one no src/xylophone.rs 'fn main() {}\n'
 one no a.wav 'text\n'
 one no A.WAV 'text\n'

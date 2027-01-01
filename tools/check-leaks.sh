@@ -12,6 +12,7 @@ export LC_ALL=C.UTF-8
 cd "$(git rev-parse --show-toplevel)"
 
 most=500000 # bytes in a file
+public=github.com/iphands/cling-eng # this repository's own address may be written, in just this form, whatever the list says
 bad=0
 say() { echo "check-leaks: $*" >&2; }
 refuse() { say "REFUSED: $*"; bad=1; }
@@ -37,7 +38,7 @@ fi
 # which lines of a file have a private word in them; nothing if none has
 lines() {
     [ -f "$tmp/words" ] || return 0
-    { grep -a -n -i -F -f "$tmp/words" -- "$1" || true; } | cut -d: -f1 | head -n 5 | paste -sd ' '
+    { sed "s#${public//./\\.}\([^[:alnum:]_-]\|\$\)#\1#g" -- "$1" | grep -a -n -i -F -f "$tmp/words" || true; } | cut -d: -f1 | head -n 5 | paste -sd ' '
 }
 private_text() { # what is it, and the text
     printf '%s\n' "$2" > "$tmp/text"

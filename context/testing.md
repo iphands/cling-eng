@@ -81,7 +81,7 @@ It is made with the C engine, by a script in `priv/`, and stays wherever `privat
 `tools/check-leaks.sh`, run before every commit (as a git hook that `tools/install-hooks.sh` sets up) and over the whole history before the owner publishes:
 
 - no sound, weights, numpy files or archives, by ending; **nothing that isn't plain UTF-8 text**, whatever it is called; nothing over 500 KB;
-- none of the words in the private word list, upper or lower case, in files, file names or commit messages. The list is itself private: without it the script does the rest and says that it had no list. The script says where it found a word, never which;
+- none of the words in the private word list, upper or lower case, in files, file names or commit messages. The list is itself private: without it the script does the rest and says that it had no list. The script says where it found a word, never which. The one exception is this repository's own address, in exactly that form;
 - `context/priv`, `private.toml` and `vendor` aren't tracked.
 
 `tools/test-check-leaks.sh` puts bad files and bad words in a temporary repository and expects the script to refuse each of them.
