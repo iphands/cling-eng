@@ -17,3 +17,6 @@ asm = ["cling-eng/asm"]
 
 [dependencies]
 cling-eng = { path = "../cling-eng", default-features = false }
+lexopt = "0.3"
+serde_json = "1"
+signal-hook = { version = "0.4", default-features = false, features = ["iterator"] }
