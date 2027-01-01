@@ -1,8 +1,8 @@
 # cling-eng: notes for agents
 
-A speech-to-text engine in pure Rust for Cohere's two Transcribe 2.0 models, tuned for one processor (Intel Xeon E5-2690 v2). **The design is written; how far the code is, the boxes in `context/plan.md` say.**
+A speech-to-text engine in pure Rust for Cohere's two Transcribe 2.0 models, tuned for one processor (Intel Xeon E5-2690 v2). **It is written and works; `context/plan.md` says how it got there, and `context/later.md` what could come next.**
 
-**Start here:** `context/README.md`, then `context/goals.md`, `context/architecture.md` and `context/plan.md`. Work through the plan in order. If `context/priv/README.md` exists, read it before touching any test data or other machine.
+**Start here:** `context/README.md`, then `context/goals.md`, `context/architecture.md` and `context/plan.md`. If `context/priv/README.md` exists, read it before touching any test data or other machine.
 
 ## Rules
 

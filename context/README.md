@@ -1,7 +1,7 @@
 # cling-eng: notes for whoever builds it
 
 A speech-to-text engine in pure Rust that runs Cohere's two Transcribe 2.0 models on an ordinary processor, as fast as that processor allows.
-It is a rewrite of an engine that exists and works, in C. Nothing here has been written in Rust yet: these notes are the plan.
+It is a rewrite of an engine in C. It is written and does what [goals.md](goals.md) asks for. These notes came first, as the plan, and now say how it works and why; [plan.md](plan.md) has what turned out differently.
 
 ## Read in this order
 
